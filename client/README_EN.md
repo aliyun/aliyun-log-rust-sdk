@@ -41,3 +41,7 @@ let resp = client.get_logs("my-project", "my-logstore")
 
 See the [dynamic credentials guide](docs/credentials.md) for ECS RAM Role
 prerequisites, environment credentials, provider creation helpers, and custom credentials.
+
+## Consumer Library
+
+Use `consumer::ConsumerWorker` for coordinated shard consumption, processing retries, periodic checkpoint commits and graceful shutdown. See [`consume_logs.rs`](examples/consume_logs.rs).

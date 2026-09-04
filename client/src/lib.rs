@@ -25,11 +25,13 @@ mod credentials;
 mod error;
 mod utils;
 
+pub mod consumer;
+
 pub use self::error::*;
 /// Attribute for implementing [`CredentialsProvider`] with an async method.
 pub use async_trait::async_trait;
 pub use client::*;
-pub use config::{Config, ConfigBuilder};
+pub use config::{Config, ConfigBuilder, RetryPolicy};
 /// Unstable internal integration API; subject to change.
 #[doc(hidden)]
 pub use credentials::ExternalManagedCredentials;

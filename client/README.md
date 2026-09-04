@@ -43,3 +43,7 @@ let resp = client.get_logs("my-project", "my-logstore")
 
 请参见[动态凭证指南](docs/credentials_cn.md)，了解 ECS RAM Role 的前提条件、
 环境变量凭证、provider 便捷创建函数和自定义凭证接入方式。
+
+## 消费库
+
+使用 `consumer::ConsumerWorker` 进行分片协调消费、处理重试、周期 checkpoint 提交和优雅退出。完整示例见 [`consumer` 模块](https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/consumer/) 和 [`consume_logs.rs`](examples/consume_logs.rs)。
