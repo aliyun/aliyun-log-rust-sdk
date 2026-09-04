@@ -83,6 +83,7 @@ impl DeliveryError {
                 error_code,
                 error_message,
                 request_id,
+                ..
             } => Self::Server {
                 http_status: *http_status,
                 error_code: error_code.clone(),
@@ -91,7 +92,9 @@ impl DeliveryError {
             },
             Error::Network(_) => Self::Network(error.to_string()),
             Error::Credentials(_) => Self::Credentials(error.to_string()),
-            Error::ResponseParse(_) => Self::InvalidResponse(error.to_string()),
+            Error::ResponseParse(_) | Error::HttpResponse { .. } => {
+                Self::InvalidResponse(error.to_string())
+            }
             _ => Self::Internal(error.to_string()),
         }
     }

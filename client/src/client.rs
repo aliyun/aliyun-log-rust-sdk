@@ -507,9 +507,7 @@ const MAX_DECOMPRESSED_BODY_SIZE: usize = 512 * 1024 * 1024;
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::{
-        Config, Credentials, CredentialsProvider, FromConfig, RetryPolicy,
-    };
+    use crate::{Config, Credentials, CredentialsProvider, FromConfig, RetryPolicy};
     use std::sync::atomic::{AtomicUsize, Ordering};
     use std::sync::Arc;
 
@@ -573,7 +571,9 @@ mod tests {
 
     #[crate::async_trait]
     impl CredentialsProvider for CountingCredentials {
-        async fn fetch_credentials(&self) -> std::result::Result<Credentials, crate::CredentialsError> {
+        async fn fetch_credentials(
+            &self,
+        ) -> std::result::Result<Credentials, crate::CredentialsError> {
             self.calls.fetch_add(1, Ordering::SeqCst);
             Credentials::new("id", "secret")
         }

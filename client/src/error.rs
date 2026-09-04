@@ -27,8 +27,6 @@ pub enum Error {
     #[error("Network error: {0}")]
     Network(#[from] reqwest::Error),
 
-    /// Fetching credentials from the configured provider failed.
-
     /// The server returns an error response with error code and message.
     #[error("Server error: code={error_code}, message={error_message}, httpStatus={http_status}, requestId={request_id:?}")]
     Server {

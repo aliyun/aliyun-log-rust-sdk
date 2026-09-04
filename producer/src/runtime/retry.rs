@@ -71,6 +71,8 @@ mod tests {
                     error_message: "test".into(),
                     http_status: status,
                     request_id: None,
+                    raw_body: bytes::Bytes::new(),
+                    retry_after: None,
                 };
                 assert_eq!(retryable(&error), expected, "{code} / HTTP {status}");
             }

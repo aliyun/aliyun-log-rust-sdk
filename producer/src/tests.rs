@@ -353,6 +353,8 @@ fn server_error(status: u32) -> Error {
         error_message: "test error".into(),
         http_status: status,
         request_id: Some("test-request".into()),
+        raw_body: bytes::Bytes::new(),
+        retry_after: None,
     }
 }
 

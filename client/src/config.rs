@@ -1,5 +1,4 @@
 use crate::credentials::{CredentialsCache, CredentialsSource, DEFAULT_FETCH_TIMEOUT};
-use crate::utils::is_empty_or_none;
 use crate::ConfigError;
 use crate::{
     static_credentials_provider, CredentialsProvider, ExternalManagedCredentials,
@@ -265,7 +264,9 @@ impl ConfigBuilder {
 
         let request_timeout = self.request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT);
         if connection_timeout.is_zero() || request_timeout.is_zero() {
-            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!("connection_timeout and request_timeout must be greater than zero")));
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "connection_timeout and request_timeout must be greater than zero"
+            )));
         }
         let retry_policy = self.retry_policy.unwrap_or_default();
         retry_policy.validate()?;
@@ -368,7 +369,9 @@ impl ConfigBuilder {
             }
             return Ok(());
         }
-        if is_empty_or_none(&self.access_key_id) || is_empty_or_none(&self.access_key_secret) {
+        if self.access_key_id.as_deref().is_none_or(str::is_empty)
+            || self.access_key_secret.as_deref().is_none_or(str::is_empty)
+        {
             return Err(ConfigError::InvalidAccessKey);
         }
         Ok(())
@@ -421,8 +424,24 @@ mod retry_tests {
                 .access_key("id", "secret")
         };
         assert_eq!(builder().build().unwrap().retry_policy.max_retries, 3);
-        assert_eq!(builder().max_retry(0).build().unwrap().retry_policy.max_retries, 0);
-        assert_eq!(builder().build().unwrap().with_max_retry(0).retry_policy.max_retries, 0);
+        assert_eq!(
+            builder()
+                .max_retry(0)
+                .build()
+                .unwrap()
+                .retry_policy
+                .max_retries,
+            0
+        );
+        assert_eq!(
+            builder()
+                .build()
+                .unwrap()
+                .with_max_retry(0)
+                .retry_policy
+                .max_retries,
+            0
+        );
     }
 }
 
