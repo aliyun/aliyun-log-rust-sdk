@@ -1,3 +1,4 @@
+mod decode;
 mod delegate;
 mod encode;
 mod error;

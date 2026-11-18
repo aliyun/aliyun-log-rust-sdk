@@ -10,8 +10,12 @@ pub type LogGroupImpl<'a> = crate::internal::LogGroup<'a>;
 pub type LogGroupListImpl<'a> = crate::internal::LogGroupList<'a>;
 
 impl LogGroupList {
+    /// Decode a `LogGroupList`. String fields that are not valid UTF-8 (SLS
+    /// may truncate a long value inside a multi-byte character) are decoded
+    /// lossily, with U+FFFD for the invalid bytes; malformed wire data is
+    /// still an error.
     pub fn decode(bytes: &[u8]) -> Result<Self> {
-        Ok(LogGroupListImpl::from_bytes(bytes)?.into())
+        Self::decode_lossy(bytes)
     }
 }
 
