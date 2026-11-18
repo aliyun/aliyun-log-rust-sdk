@@ -96,7 +96,8 @@ async fn http_retries_resign_with_rotated_keys_and_replace_or_remove_sts_token()
         .credentials_provider(provider.clone())
         .build()
         .unwrap();
-    config.base_retry_backoff = Duration::from_millis(1100);
+    config.retry_policy.jitter = false;
+    config.retry_policy.base_backoff = Duration::from_millis(1100);
     let handle = Handle {
         config,
         http_client: reqwest::Client::builder()
@@ -240,7 +241,8 @@ async fn external_updates_are_used_to_sign_http_retries_without_expiration() {
         .external_managed_credentials(credentials)
         .build()
         .unwrap();
-    config.base_retry_backoff = Duration::from_millis(1);
+    config.retry_policy.jitter = false;
+    config.retry_policy.base_backoff = Duration::from_millis(1);
     let handle = Handle {
         config,
         http_client: reqwest::Client::builder()

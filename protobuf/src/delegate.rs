@@ -1,17 +1,12 @@
 use std::borrow::Cow;
 
-use crate::{error::DecodeError, internal, Log, LogContent, LogGroup, LogGroupList, LogTag};
-use quick_protobuf::{BytesReader, MessageRead};
+use crate::{internal, LogGroup};
+#[cfg(test)]
+use crate::{Log, LogContent, LogGroupList, LogTag};
 
-impl<'a> internal::LogGroupList<'a> {
-    pub(crate) fn from_bytes(bytes: &'a [u8]) -> crate::error::Result<Self, crate::Error> {
-        let mut reader = BytesReader::from_bytes(bytes);
-        internal::LogGroupList::from_reader(&mut reader, bytes)
-            .map_err(|e| crate::Error::Decode(DecodeError::from(e)))
-    }
-}
-
-// inner -> outter, copy to string
+// inner -> outter, copy to string. Decoding uses the lossy decoder in
+// decode.rs; this strict path is the reference its tests compare against.
+#[cfg(test)]
 impl<'a> From<internal::LogGroupList<'a>> for LogGroupList {
     fn from(value: internal::LogGroupList<'a>) -> Self {
         Self {
@@ -55,8 +50,8 @@ impl<'a> From<internal::LogGroupList<'a>> for LogGroupList {
 impl<'a> From<&'a LogGroup> for internal::LogGroup<'a> {
     fn from(log_group: &'a LogGroup) -> Self {
         let mut res = Self {
-            topic: log_group.topic.clone().map(Cow::Owned),
-            source: log_group.source.clone().map(Cow::Owned),
+            topic: log_group.topic.as_deref().map(Cow::Borrowed),
+            source: log_group.source.as_deref().map(Cow::Borrowed),
             ..Default::default()
         };
 

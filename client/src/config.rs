@@ -1,13 +1,11 @@
 use crate::credentials::{CredentialsCache, CredentialsSource, DEFAULT_FETCH_TIMEOUT};
-use crate::utils::is_empty_or_none;
 use crate::ConfigError;
 use crate::{
     static_credentials_provider, CredentialsProvider, ExternalManagedCredentials,
     SharedCredentialsProvider,
 };
-use lazy_static::lazy_static;
-use regex::Regex;
 use std::sync::Arc;
+use std::time::Duration;
 
 /// Configuration for the Aliyun Log Service client.
 ///
@@ -32,9 +30,7 @@ pub struct Config {
     pub(crate) credentials: Arc<CredentialsSource>,
     pub(crate) connection_timeout: std::time::Duration,
     pub(crate) request_timeout: std::time::Duration,
-    pub(crate) max_retry: u32,
-    pub(crate) base_retry_backoff: std::time::Duration,
-    pub(crate) max_retry_backoff: std::time::Duration,
+    pub(crate) retry_policy: RetryPolicy,
 }
 
 impl Config {
@@ -45,7 +41,7 @@ impl Config {
     /// Override the number of HTTP retries after the initial attempt.
     /// Set to zero when a producer or another caller owns the retry policy.
     pub fn with_max_retry(mut self, max_retry: u32) -> Self {
-        self.max_retry = max_retry;
+        self.retry_policy.max_retries = max_retry;
         self
     }
 }
@@ -80,7 +76,7 @@ pub struct ConfigBuilder {
     credentials_fetch_timeout: Option<std::time::Duration>,
     connection_timeout: Option<std::time::Duration>,
     request_timeout: Option<std::time::Duration>,
-    max_retry: Option<u32>,
+    retry_policy: Option<RetryPolicy>,
 }
 
 impl ConfigBuilder {
@@ -91,7 +87,7 @@ impl ConfigBuilder {
     /// Set HTTP retries after the initial attempt (default: 3).
     /// Zero disables HTTP retries. Credentials fetching has its own policy.
     pub fn max_retry(mut self, max_retry: u32) -> Self {
-        self.max_retry = Some(max_retry);
+        self.retry_policy = Some(self.retry_policy.unwrap_or_default().max_retries(max_retry));
         self
     }
 
@@ -251,6 +247,12 @@ impl ConfigBuilder {
         self
     }
 
+    /// Configure retry behavior.
+    pub fn retry_policy(mut self, retry_policy: RetryPolicy) -> Self {
+        self.retry_policy = Some(retry_policy);
+        self
+    }
+
     /// Build the client with the configured settings.
     pub fn build(self) -> Result<Config, ConfigError> {
         let endpoint = self.validate_endpoint()?;
@@ -261,6 +263,13 @@ impl ConfigBuilder {
             .unwrap_or(DEFAULT_CONNECTION_TIMEOUT);
 
         let request_timeout = self.request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT);
+        if connection_timeout.is_zero() || request_timeout.is_zero() {
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "connection_timeout and request_timeout must be greater than zero"
+            )));
+        }
+        let retry_policy = self.retry_policy.unwrap_or_default();
+        retry_policy.validate()?;
         let fetch_timeout = self
             .credentials_fetch_timeout
             .unwrap_or(DEFAULT_FETCH_TIMEOUT);
@@ -298,9 +307,7 @@ impl ConfigBuilder {
             credentials: Arc::new(credentials),
             request_timeout,
             connection_timeout,
-            max_retry: self.max_retry.unwrap_or(DEFAULT_MAX_RETRY),
-            base_retry_backoff: DEFAULT_BASE_RETRY_BACKOFF,
-            max_retry_backoff: DEFAULT_MAX_RETRY_BACKOFF,
+            retry_policy,
         })
     }
 
@@ -310,29 +317,32 @@ impl ConfigBuilder {
             .as_ref()
             .ok_or_else(|| ConfigError::InvalidEndpoint("Endpoint not provided".to_string()))?;
 
-        if !ENDPOINT_REGEX.is_match(endpoint) {
-            return Err(ConfigError::InvalidEndpoint(endpoint.to_string()));
+        let endpoint = if endpoint.contains("://") {
+            endpoint.to_string()
+        } else {
+            format!("{DEFAULT_SCHEME}{endpoint}")
+        };
+        let parsed = url::Url::parse(&endpoint)
+            .map_err(|_| ConfigError::InvalidEndpoint(endpoint.clone()))?;
+        let scheme = match parsed.scheme() {
+            "http" => SCHEME_HTTP,
+            "https" => SCHEME_HTTPS,
+            _ => return Err(ConfigError::InvalidEndpoint(endpoint)),
+        };
+        if parsed.host().is_none()
+            || !parsed.username().is_empty()
+            || parsed.password().is_some()
+            || parsed.path() != "/"
+            || parsed.query().is_some()
+            || parsed.fragment().is_some()
+        {
+            return Err(ConfigError::InvalidEndpoint(endpoint));
         }
-
-        if let Some(stripped) = endpoint.strip_prefix(SCHEME_HTTPS) {
-            return Ok(Endpoint {
-                domain: stripped.to_string(),
-                scheme: SCHEME_HTTPS,
-            });
-        }
-
-        if let Some(stripped) = endpoint.strip_prefix(SCHEME_HTTP) {
-            return Ok(Endpoint {
-                domain: stripped.to_string(),
-                scheme: SCHEME_HTTP,
-            });
-        }
-
-        // No scheme in the input, use default
-        Ok(Endpoint {
-            domain: endpoint.to_string(),
-            scheme: DEFAULT_HTTP_SCHEME,
-        })
+        // Preserve the endpoint's spelling: the client prefixes the project to
+        // this authority. URL normalization of abbreviated IPv4 endpoints would
+        // change that resulting hostname (e.g. 127 + 0.0.1).
+        let domain = endpoint[scheme.len()..].trim_end_matches('/').to_string();
+        Ok(Endpoint { domain, scheme })
     }
 
     fn validate_credentials(&self) -> Result<(), ConfigError> {
@@ -359,7 +369,9 @@ impl ConfigBuilder {
             }
             return Ok(());
         }
-        if is_empty_or_none(&self.access_key_id) || is_empty_or_none(&self.access_key_secret) {
+        if self.access_key_id.as_deref().is_none_or(str::is_empty)
+            || self.access_key_secret.as_deref().is_none_or(str::is_empty)
+        {
             return Err(ConfigError::InvalidAccessKey);
         }
         Ok(())
@@ -374,18 +386,9 @@ pub(crate) struct Endpoint {
 
 const DEFAULT_REQUEST_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(60);
 const DEFAULT_CONNECTION_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(10);
-const DEFAULT_MAX_RETRY: u32 = 3;
-const DEFAULT_BASE_RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_millis(1000);
-const DEFAULT_MAX_RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_secs(10);
-
-lazy_static! {
-    static ref ENDPOINT_REGEX: Regex =
-        Regex::new(r"^(https?://)?([a-zA-Z0-9.-]+)(:\d+)?$").expect("endpoint regex is invalid");
-}
-
 const SCHEME_HTTP: &str = "http://";
 const SCHEME_HTTPS: &str = "https://";
-const DEFAULT_HTTP_SCHEME: &str = "http://";
+const DEFAULT_SCHEME: &str = "https://";
 
 #[cfg(test)]
 mod retry_tests {
@@ -420,8 +423,127 @@ mod retry_tests {
                 .endpoint("cn-hangzhou.log.aliyuncs.com")
                 .access_key("id", "secret")
         };
-        assert_eq!(builder().build().unwrap().max_retry, 3);
-        assert_eq!(builder().max_retry(0).build().unwrap().max_retry, 0);
-        assert_eq!(builder().build().unwrap().with_max_retry(0).max_retry, 0);
+        assert_eq!(builder().build().unwrap().retry_policy.max_retries, 3);
+        assert_eq!(
+            builder()
+                .max_retry(0)
+                .build()
+                .unwrap()
+                .retry_policy
+                .max_retries,
+            0
+        );
+        assert_eq!(
+            builder()
+                .build()
+                .unwrap()
+                .with_max_retry(0)
+                .retry_policy
+                .max_retries,
+            0
+        );
+    }
+}
+
+/// Retry behavior for SLS requests.
+#[derive(Clone, Debug)]
+pub struct RetryPolicy {
+    pub(crate) max_retries: u32,
+    pub(crate) base_backoff: Duration,
+    pub(crate) max_backoff: Duration,
+    pub(crate) max_elapsed: Duration,
+    pub(crate) jitter: bool,
+}
+
+impl RetryPolicy {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    pub fn max_retries(mut self, value: u32) -> Self {
+        self.max_retries = value;
+        self
+    }
+
+    pub fn base_backoff(mut self, value: Duration) -> Self {
+        self.base_backoff = value;
+        self
+    }
+
+    pub fn max_backoff(mut self, value: Duration) -> Self {
+        self.max_backoff = value;
+        self
+    }
+
+    pub fn max_elapsed(mut self, value: Duration) -> Self {
+        self.max_elapsed = value;
+        self
+    }
+
+    pub fn jitter(mut self, value: bool) -> Self {
+        self.jitter = value;
+        self
+    }
+
+    fn validate(&self) -> Result<(), ConfigError> {
+        if self.base_backoff > self.max_backoff {
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "retry base_backoff must not exceed max_backoff"
+            )));
+        }
+        if self.max_retries > 0 && self.max_elapsed.is_zero() {
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "retry max_elapsed must be greater than zero"
+            )));
+        }
+        Ok(())
+    }
+}
+
+impl Default for RetryPolicy {
+    fn default() -> Self {
+        Self {
+            max_retries: 3,
+            base_backoff: Duration::from_secs(1),
+            max_backoff: Duration::from_secs(10),
+            max_elapsed: Duration::from_secs(90),
+            jitter: true,
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn endpoint_defaults_to_https() {
+        let config = Config::builder()
+            .endpoint("cn-hangzhou.log.aliyuncs.com")
+            .access_key("id", "secret")
+            .build()
+            .expect("valid config");
+        assert_eq!(config.endpoint.scheme, "https://");
+    }
+
+    #[test]
+    fn endpoint_preserves_authority_for_project_prefixing() {
+        let config = Config::builder()
+            .endpoint("http://0.0.1:1234")
+            .access_key("id", "secret")
+            .build()
+            .unwrap();
+        assert_eq!(config.endpoint.domain, "0.0.1:1234");
+    }
+
+    #[test]
+    fn endpoint_rejects_paths_and_credentials() {
+        for endpoint in ["https://example.com/path", "https://user@example.com"] {
+            assert!(Config::builder()
+                .endpoint(endpoint)
+                .access_key("id", "secret")
+                .build()
+                .is_err());
+        }
     }
 }

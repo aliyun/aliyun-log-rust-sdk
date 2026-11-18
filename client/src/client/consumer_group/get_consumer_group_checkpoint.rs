@@ -72,11 +72,9 @@ pub struct GetConsumerGroupCheckpointRequestBuilder {
 
 impl GetConsumerGroupCheckpointRequestBuilder {
     #[must_use = "the result future must be awaited"]
-    pub fn send(self) -> ResponseResultBoxFuture<GetConsumerGroupCheckpointResponse> {
-        Box::pin(async move {
-            let (handle, request) = self.build()?;
-            handle.send(request).await
-        })
+    pub async fn send(self) -> crate::Result<Response<GetConsumerGroupCheckpointResponse>> {
+        let (handle, request) = self.build()?;
+        handle.send(request).await
     }
 
     /// Set the shard ID to get the checkpoint for (optional).
