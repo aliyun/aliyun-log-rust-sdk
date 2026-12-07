@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.3.4]
+
+### Changed
+
+- Switch V1 request signature algorithm in `aliyun-log-sdk-sign` from `hmac-sha1` to `hmac-sha256`.
+
 ## [0.3.1]
 
 ### Fixed
