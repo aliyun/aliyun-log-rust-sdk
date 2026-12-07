@@ -3,10 +3,14 @@ use std::borrow::Cow;
 use base64::{engine::general_purpose, Engine as _};
 #[cfg(not(test))]
 use chrono::Utc;
+use hmac::{Hmac, Mac};
 use http::{
     header::{InvalidHeaderValue, ToStrError, CONTENT_LENGTH, CONTENT_TYPE, DATE},
     HeaderMap, HeaderName, HeaderValue, Method,
 };
+use sha2::Sha256;
+
+type HmacSha256 = Hmac<Sha256>;
 
 /// Calculate the signature of HTTP requeust to aliyun log service, using signature version 1.
 /// This function modifies the `headers` in place, and should be called just before sending the request.
@@ -85,7 +89,7 @@ pub fn sign_v1(
     headers
         .entry(LOG_API_VERSION)
         .or_insert(LOG_API_VERSION_0_6_0);
-    headers.insert(LOG_SIGNATURE_METHOD, LOG_SIGNATURE_METHOD_HMAC_SHA1);
+    headers.insert(LOG_SIGNATURE_METHOD, LOG_SIGNATURE_METHOD_HMAC_SHA256);
 
     if let Some(security_token) = security_token {
         headers.insert(
@@ -159,10 +163,10 @@ pub fn sign_v1(
         .expect("fail to build message, invalid utf8");
     trace!("signature message: {}", message);
 
-    let signature = general_purpose::STANDARD.encode(hmac_sha1::hmac_sha1(
-        access_key_secret.as_bytes(),
-        message.as_bytes(),
-    ));
+    let mut mac = HmacSha256::new_from_slice(access_key_secret.as_bytes())
+        .expect("HMAC-SHA256 accepts keys of any size");
+    mac.update(message.as_bytes());
+    let signature = general_purpose::STANDARD.encode(mac.finalize().into_bytes());
     let auth = format!("LOG {access_key_id}:{signature}");
     headers.insert(LOG_AUTHORIZATION, HeaderValue::from_str(&auth)?);
     Ok(auth)
@@ -246,7 +250,7 @@ const LOG_CONTENT_MD5: HeaderName = HeaderName::from_static("content-md5");
 const LOG_AUTHORIZATION: HeaderName = HeaderName::from_static("authorization");
 const LOG_ACS_SECURITY_TOKEN: HeaderName = HeaderName::from_static("x-acs-security-token");
 const LOG_API_VERSION_0_6_0: HeaderValue = HeaderValue::from_static("0.6.0");
-const LOG_SIGNATURE_METHOD_HMAC_SHA1: HeaderValue = HeaderValue::from_static("hmac-sha1");
+const LOG_SIGNATURE_METHOD_HMAC_SHA256: HeaderValue = HeaderValue::from_static("hmac-sha256");
 
 #[allow(dead_code)]
 #[non_exhaustive]
@@ -281,11 +285,11 @@ mod tests {
             None,
         )
         .unwrap();
-        assert_eq!(signature, "LOG :SApFTtfTFKHmzdEdaMe5TjNn+RQ=");
+        assert_eq!(signature, "LOG :6ZvcIuwXFKEIcJZYXiBCnNbzt91m3jLAl05YCoBRHiQ=");
         assert!(headers.contains_key(LOG_AUTHORIZATION));
         assert!(headers.contains_key(DATE));
         assert!(headers.contains_key(LOG_API_VERSION));
-        assert!(headers.contains_key(LOG_SIGNATURE_METHOD));
+        assert_eq!(headers.get(LOG_SIGNATURE_METHOD).unwrap(), "hmac-sha256");
         assert!(headers.contains_key(CONTENT_LENGTH));
         assert!(!headers.contains_key(LOG_CONTENT_MD5));
         assert!(!headers.contains_key(LOG_ACS_SECURITY_TOKEN));
@@ -314,12 +318,12 @@ mod tests {
         .unwrap();
         assert_eq!(
             signature,
-            "LOG test-access-key-id:4pL2xZJERC3tPKtRiHh9+nMG3tI="
+            "LOG test-access-key-id:o4Z31/VL8+iBOXKWBYmM2elcfGZdW6lp6gwFuByVDkc="
         );
         assert!(headers.contains_key(LOG_AUTHORIZATION));
         assert!(headers.contains_key(DATE));
         assert!(headers.contains_key(LOG_API_VERSION));
-        assert!(headers.contains_key(LOG_SIGNATURE_METHOD));
+        assert_eq!(headers.get(LOG_SIGNATURE_METHOD).unwrap(), "hmac-sha256");
         assert!(headers.contains_key(CONTENT_LENGTH));
         assert!(headers.contains_key(LOG_CONTENT_MD5));
         assert!(!headers.contains_key(LOG_ACS_SECURITY_TOKEN));
@@ -352,12 +356,12 @@ mod tests {
         .unwrap();
         assert_eq!(
             signature,
-            "LOG test-access-key-id:ZQt+0wIvpd+O9yIJKeKxZTJ2hv0="
+            "LOG test-access-key-id:/mTUEqC6joessZg+Tr7fJSa0rEf5V7uiNHJOhpcz8YA="
         );
         assert!(headers.contains_key(LOG_AUTHORIZATION));
         assert!(headers.contains_key(DATE));
         assert!(headers.contains_key(LOG_API_VERSION));
-        assert!(headers.contains_key(LOG_SIGNATURE_METHOD));
+        assert_eq!(headers.get(LOG_SIGNATURE_METHOD).unwrap(), "hmac-sha256");
         assert!(headers.contains_key(CONTENT_LENGTH));
         assert!(headers.contains_key(LOG_CONTENT_MD5));
         assert!(headers.contains_key(LOG_ACS_SECURITY_TOKEN));
@@ -403,12 +407,12 @@ mod tests {
         .unwrap();
         assert_eq!(
             signature,
-            "LOG test-access-key-id:K3rw5WXRe77aZ/meSyEa8NNUYFc="
+            "LOG test-access-key-id:mDMtJBjcjh3kDxuDerKtoqkhQU2hfRGSbfyB85JSl2Q="
         );
         assert!(headers.contains_key(LOG_AUTHORIZATION));
         assert!(headers.contains_key(DATE));
         assert!(headers.contains_key(LOG_API_VERSION));
-        assert!(headers.contains_key(LOG_SIGNATURE_METHOD));
+        assert_eq!(headers.get(LOG_SIGNATURE_METHOD).unwrap(), "hmac-sha256");
         assert!(headers.contains_key(CONTENT_LENGTH));
         assert!(headers.contains_key(LOG_CONTENT_MD5));
         assert!(headers.contains_key(LOG_ACS_SECURITY_TOKEN));
