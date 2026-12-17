@@ -30,6 +30,24 @@ pub use logstore::*;
 mod index;
 pub use index::*;
 
+mod shard;
+pub use shard::*;
+
+mod machine_group;
+pub use machine_group::*;
+
+mod metric_store;
+pub use metric_store::*;
+
+mod store_view;
+pub use store_view::*;
+
+mod logtail_pipeline_config;
+pub use logtail_pipeline_config::*;
+
+mod sql_instance;
+pub use sql_instance::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
@@ -40,14 +58,20 @@ mod put_logs;
 pub use put_logs::*;
 mod get_cursor;
 pub use get_cursor::*;
+mod get_cursor_time;
+pub use get_cursor_time::*;
 mod list_shards;
 pub use list_shards::*;
 mod get_logs;
 use crate::request::Request;
 use crate::response::{DecompressedResponse, FromHttpResponse, Response};
 #[cfg(test)]
+mod api_tests;
+#[cfg(test)]
 mod credentials_tests;
 pub use get_logs::*;
+mod get_histograms;
+pub use get_histograms::*;
 mod put_logs_raw;
 pub use put_logs_raw::*;
 
