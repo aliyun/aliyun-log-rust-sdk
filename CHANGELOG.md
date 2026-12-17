@@ -1,5 +1,63 @@
 # Changelog
 
+## [0.3.5]
+
+### Added
+
+- **Query & Cursor APIs**:
+  - `get_histograms` - Query log distribution histograms via POST `/logstores/{logstore}/histograms`
+  - `get_cursor_time` - Get server timestamp for a shard cursor
+
+- **Shard Management APIs**:
+  - `split_shard` - Split a readwrite shard
+  - `merge_shard` - Merge adjacent readwrite shards
+
+- **Logstore Metering Mode APIs**:
+  - `get_logstore_metering_mode` - Get billing metering mode of a logstore
+  - `update_logstore_metering_mode` - Update billing metering mode of a logstore
+
+- **Machine Group & Machine APIs**:
+  - `create_machine_group` - Create a machine group
+  - `get_machine_group` - Get machine group details
+  - `update_machine_group` - Update machine group configuration
+  - `delete_machine_group` - Delete a machine group
+  - `list_machine_groups` - List machine groups with pagination and filtering
+  - `update_machine_group_machine` - Add or remove machines in a machine group
+  - `list_machines` - List connected machines in a machine group
+  - `apply_config_to_machine_group` - Apply a Logtail configuration to a machine group
+  - `remove_config_from_machine_group` - Remove a Logtail configuration from a machine group
+  - `get_applied_configs` - Get Logtail configurations applied to a machine group
+  - `get_applied_machine_groups` - Get machine groups bound to a Logtail configuration
+
+- **MetricStore APIs**:
+  - `create_metric_store` - Create a MetricStore
+  - `get_metric_store` - Get MetricStore details
+  - `update_metric_store` - Update MetricStore configuration
+  - `delete_metric_store` - Delete a MetricStore
+  - `list_metric_stores` - List MetricStores with pagination and filtering
+  - `get_metric_store_metering_mode` - Get billing metering mode of a MetricStore
+  - `update_metric_store_metering_mode` - Update billing metering mode of a MetricStore
+
+- **StoreView APIs**:
+  - `create_store_view` - Create a StoreView dataset
+  - `get_store_view` - Get StoreView details
+  - `update_store_view` - Update StoreView configuration
+  - `delete_store_view` - Delete a StoreView dataset
+  - `list_store_views` - List StoreViews with pagination and filtering
+  - `get_store_view_index` - Get index configurations for Logstores in a StoreView
+
+- **Logtail Pipeline Config APIs**:
+  - `create_logtail_pipeline_config` - Create a Logtail pipeline configuration
+  - `get_logtail_pipeline_config` - Get Logtail pipeline configuration details
+  - `update_logtail_pipeline_config` - Update a Logtail pipeline configuration
+  - `delete_logtail_pipeline_config` - Delete a Logtail pipeline configuration
+  - `list_logtail_pipeline_configs` - List Logtail pipeline configurations with pagination and filtering
+
+- **Dedicated SQL Instance APIs**:
+  - `create_sql_instance` - Create Dedicated SQL instance configuration
+  - `update_sql_instance` - Update Dedicated SQL instance configuration
+  - `get_sql_instance` - Get Dedicated SQL instance configuration
+
 ## [0.3.4]
 
 ### Changed

@@ -14,3 +14,9 @@ pub use get_logstore::*;
 
 mod list_logstores;
 pub use list_logstores::*;
+
+mod get_logstore_metering_mode;
+pub use get_logstore_metering_mode::*;
+
+mod update_logstore_metering_mode;
+pub use update_logstore_metering_mode::*;
