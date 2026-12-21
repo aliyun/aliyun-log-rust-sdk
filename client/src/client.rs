@@ -33,6 +33,9 @@ pub use index::*;
 mod shard;
 pub use shard::*;
 
+mod sql_instance;
+pub use sql_instance::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
