@@ -30,6 +30,9 @@ pub use logstore::*;
 mod index;
 pub use index::*;
 
+mod shard;
+pub use shard::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
@@ -40,6 +43,8 @@ mod put_logs;
 pub use put_logs::*;
 mod get_cursor;
 pub use get_cursor::*;
+mod get_cursor_time;
+pub use get_cursor_time::*;
 mod list_shards;
 pub use list_shards::*;
 mod get_logs;

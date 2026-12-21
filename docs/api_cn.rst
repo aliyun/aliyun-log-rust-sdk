@@ -52,6 +52,7 @@ Logstore 管理
 * `pull_logs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.pull_logs>`_ - 从特定 shard 分片拉取日志以进行消费
 * `pull_logs_raw <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.pull_logs_raw>`_ - 从特定 shard 拉取解压后的原始 protobuf 字节数据，不进行反序列化
 * `get_cursor <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_cursor>`_ - 获取从特定时间或位置的日志游标位置
+* `get_cursor_time <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_cursor_time>`_ - 根据游标获取对应的服务端时间戳
 
 分片管理
 --------
@@ -59,6 +60,8 @@ Logstore 管理
 用于管理和查询日志库分片的 API。
 
 * `list_shards <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_shards>`_ - 列出日志库中的所有分片及其状态
+* `split_shard <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.split_shard>`_ - 分裂指定的读写状态分片
+* `merge_shard <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.merge_shard>`_ - 合并相邻的读写状态分片
 
 消费组管理
 ----------

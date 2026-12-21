@@ -52,6 +52,7 @@ APIs for writing and querying logs from logstores.
 * `pull_logs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.pull_logs>`_ - Pull logs from a specific shard for consumption
 * `pull_logs_raw <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.pull_logs_raw>`_ - Pull decompressed raw protobuf bytes from a shard without deserialization
 * `get_cursor <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_cursor>`_ - Get a cursor position from a specific time or location
+* `get_cursor_time <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_cursor_time>`_ - Get the server timestamp corresponding to a shard cursor
 
 Shard Management
 ----------------
@@ -59,6 +60,8 @@ Shard Management
 APIs for managing and querying logstore shards.
 
 * `list_shards <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_shards>`_ - List all shards in a logstore with their status
+* `split_shard <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.split_shard>`_ - Split a readwrite shard into multiple shards
+* `merge_shard <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.merge_shard>`_ - Merge adjacent readwrite shards
 
 Consumer Group Management
 -------------------------
