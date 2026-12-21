@@ -84,3 +84,12 @@ Logstore 管理
 * `consumer_group_heartbeat <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.consumer_group_heartbeat>`_ - 发送心跳以维持分片所有权并获取分配的分片
 * `get_consumer_group_checkpoint <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_consumer_group_checkpoint>`_ - 获取消费位点，即分片的消费进度
 * `update_consumer_group_checkpoint <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_consumer_group_checkpoint>`_ - 更新消费位点
+
+SQL 独享实例管理
+----------------
+
+用于管理 Project 的 SQL 独享版计算单元（CU）配置的 API。
+
+* `create_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_sql_instance>`_ - 创建 SQL 独享实例配置
+* `update_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_sql_instance>`_ - 更新 SQL 独享实例配置
+* `get_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_sql_instance>`_ - 获取 SQL 独享实例配置信息

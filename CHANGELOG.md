@@ -16,6 +16,11 @@
   - `get_logstore_metering_mode` - Get billing metering mode of a logstore
   - `update_logstore_metering_mode` - Update billing metering mode of a logstore
 
+- **Dedicated SQL Instance APIs**:
+  - `create_sql_instance` - Create Dedicated SQL instance configuration
+  - `update_sql_instance` - Update Dedicated SQL instance configuration
+  - `get_sql_instance` - Get Dedicated SQL instance configuration
+
 ## [0.3.4]
 
 ### Changed
