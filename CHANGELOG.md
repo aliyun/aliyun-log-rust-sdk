@@ -45,6 +45,19 @@
   - `get_metric_store_metering_mode` - Get billing metering mode of a MetricStore
   - `update_metric_store_metering_mode` - Update billing metering mode of a MetricStore
 
+- **Machine Group & Machine APIs**:
+  - `create_machine_group` - Create a machine group
+  - `get_machine_group` - Get machine group details
+  - `update_machine_group` - Update machine group configuration
+  - `delete_machine_group` - Delete a machine group
+  - `list_machine_groups` - List machine groups with pagination and filtering
+  - `update_machine_group_machine` - Add or remove machines in a machine group
+  - `list_machines` - List connected machines in a machine group
+  - `apply_config_to_machine_group` - Apply a Logtail configuration to a machine group
+  - `remove_config_from_machine_group` - Remove a Logtail configuration from a machine group
+  - `get_applied_configs` - Get Logtail configurations applied to a machine group
+  - `get_applied_machine_groups` - Get machine groups bound to a Logtail configuration
+
 ## [0.3.4]
 
 ### Changed

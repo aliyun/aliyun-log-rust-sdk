@@ -129,3 +129,20 @@ APIs for managing new Logtail pipeline configurations (`/pipelineconfigs`).
 * `update_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logtail_pipeline_config>`_ - Update a Logtail pipeline configuration
 * `delete_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logtail_pipeline_config>`_ - Delete a Logtail pipeline configuration
 * `list_logtail_pipeline_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logtail_pipeline_configs>`_ - List Logtail pipeline configurations in a project
+
+Machine Group Management
+------------------------
+
+APIs for managing machine groups, machines, and Logtail configuration bindings.
+
+* `create_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_machine_group>`_ - Create a new machine group
+* `get_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_machine_group>`_ - Get machine group details
+* `update_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_machine_group>`_ - Update machine group settings and machine list
+* `delete_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_machine_group>`_ - Delete a machine group
+* `list_machine_groups <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_machine_groups>`_ - List machine groups in a project with pagination and filtering
+* `update_machine_group_machine <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_machine_group_machine>`_ - Add or remove machines in a machine group
+* `list_machines <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_machines>`_ - List connected machines in a machine group
+* `apply_config_to_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.apply_config_to_machine_group>`_ - Apply a Logtail configuration to a machine group
+* `remove_config_from_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.remove_config_from_machine_group>`_ - Remove a Logtail configuration from a machine group
+* `get_applied_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_applied_configs>`_ - Get Logtail configurations applied to a machine group
+* `get_applied_machine_groups <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_applied_machine_groups>`_ - Get machine groups bound to a Logtail configuration
