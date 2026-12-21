@@ -48,6 +48,8 @@ use crate::response::{DecompressedResponse, FromHttpResponse, Response};
 #[cfg(test)]
 mod credentials_tests;
 pub use get_logs::*;
+mod get_histograms;
+pub use get_histograms::*;
 mod put_logs_raw;
 pub use put_logs_raw::*;
 
