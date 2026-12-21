@@ -24,3 +24,16 @@ jobs:
       run: cargo test --verbose --doc
     - name: build integration tests
       run: cargo test --test '*' --no-run
+    - name: Test client with rustls-tls
+      run: |
+        cargo test --verbose -p aliyun-log-rust-sdk --no-default-features --features rustls-tls --lib
+        cargo test --verbose -p aliyun-log-rust-sdk --no-default-features --features rustls-tls --doc
+    - name: Test client with all-features and no-default-features
+      run: |
+        cargo test --verbose -p aliyun-log-rust-sdk --all-features --lib
+        cargo test --verbose -p aliyun-log-rust-sdk --no-default-features --lib
+    - name: Test producer with rustls-tls, all-features, and no-default-features
+      run: |
+        cargo test --verbose -p aliyun-log-producer --no-default-features --features rustls-tls --lib
+        cargo test --verbose -p aliyun-log-producer --all-features --lib
+        cargo test --verbose -p aliyun-log-producer --no-default-features --lib

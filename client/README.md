@@ -9,7 +9,19 @@
 
 ## 快速开始
 
-### 1. 创建客户端
+### 1. 添加依赖
+
+```bash
+cargo add aliyun-log-rust-sdk
+```
+
+默认 TLS 后端为 `native-tls`，保持现有行为。交叉编译或希望使用 rustls 时，关闭默认 feature 并显式启用 `rustls-tls`：
+
+```bash
+cargo add aliyun-log-rust-sdk --no-default-features --features rustls-tls
+```
+
+### 2. 创建客户端
 
 ```rust
 use aliyun_log_rust_sdk::{Client, Config, FromConfig};
@@ -21,7 +33,7 @@ let config = Config::builder()
 let client = Client::from_config(config)?;
 ```
 
-### 2. 发送请求
+### 3. 发送请求
 
 ```rust
 use chrono::Utc;

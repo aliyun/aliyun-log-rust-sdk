@@ -8,6 +8,12 @@
 cargo add aliyun-log-producer
 ```
 
+默认 TLS 后端为 `native-tls`，保持现有行为。交叉编译或希望使用 rustls 时，关闭默认 feature 并显式启用 `rustls-tls`：
+
+```sh
+cargo add aliyun-log-producer --no-default-features --features rustls-tls
+```
+
 ## 2. 创建、发送和关闭
 
 准备已有的 Project、Logstore，以及有写入权限的 AccessKey。

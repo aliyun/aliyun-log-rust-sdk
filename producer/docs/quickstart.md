@@ -8,6 +8,12 @@ Run in your application directory:
 cargo add aliyun-log-producer
 ```
 
+The default TLS backend is `native-tls` to preserve existing behavior. For cross-compilation or rustls, disable default features and enable `rustls-tls` explicitly:
+
+```sh
+cargo add aliyun-log-producer --no-default-features --features rustls-tls
+```
+
 ## 2. Create, send and close
 
 Use an existing Project and Logstore, with an AccessKey authorized to write to them.
