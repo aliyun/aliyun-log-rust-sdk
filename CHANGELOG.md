@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Added
+
+- **Query APIs**:
+  - `get_histograms` - Query log distribution histograms via POST `/logstores/{logstore}/histograms`
+
 ## [0.3.4]
 
 ### Changed
