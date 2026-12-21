@@ -12,6 +12,10 @@
   - `split_shard` - Split a readwrite shard
   - `merge_shard` - Merge adjacent readwrite shards
 
+- **Logstore Metering Mode APIs**:
+  - `get_logstore_metering_mode` - Get billing metering mode of a logstore
+  - `update_logstore_metering_mode` - Update billing metering mode of a logstore
+
 ## [0.3.4]
 
 ### Changed

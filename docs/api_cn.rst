@@ -29,6 +29,8 @@ Logstore 管理
 * `delete_logstore <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logstore>`_ - 删除 Logstore 及其所有数据
 * `get_logstore <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore>`_ - 获取 Logstore 的详细信息，包括配置和统计数据
 * `list_logstores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logstores>`_ - 列出项目中的所有 Logstore，支持分页和按名称、类型等过滤
+* `get_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore_metering_mode>`_ - 查询 Logstore 计量计费模式
+* `update_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logstore_metering_mode>`_ - 更新 Logstore 计量计费模式
 
 索引管理
 --------
