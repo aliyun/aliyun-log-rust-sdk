@@ -21,6 +21,13 @@
   - `update_sql_instance` - Update Dedicated SQL instance configuration
   - `get_sql_instance` - Get Dedicated SQL instance configuration
 
+- **Logtail Pipeline Config APIs**:
+  - `create_logtail_pipeline_config` - Create a Logtail pipeline configuration
+  - `get_logtail_pipeline_config` - Get Logtail pipeline configuration details
+  - `update_logtail_pipeline_config` - Update a Logtail pipeline configuration
+  - `delete_logtail_pipeline_config` - Delete a Logtail pipeline configuration
+  - `list_logtail_pipeline_configs` - List Logtail pipeline configurations with pagination and filtering
+
 ## [0.3.4]
 
 ### Changed

@@ -93,3 +93,14 @@ APIs for managing Dedicated SQL compute unit (CU) configurations for a project.
 * `create_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_sql_instance>`_ - Create a Dedicated SQL instance configuration
 * `update_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_sql_instance>`_ - Update a Dedicated SQL instance configuration
 * `get_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_sql_instance>`_ - Get Dedicated SQL instance configuration details
+
+Logtail Pipeline Config Management
+----------------------------------
+
+APIs for managing new Logtail pipeline configurations (`/pipelineconfigs`).
+
+* `create_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_logtail_pipeline_config>`_ - Create a new Logtail pipeline configuration
+* `get_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logtail_pipeline_config>`_ - Get Logtail pipeline configuration details
+* `update_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logtail_pipeline_config>`_ - Update a Logtail pipeline configuration
+* `delete_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logtail_pipeline_config>`_ - Delete a Logtail pipeline configuration
+* `list_logtail_pipeline_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logtail_pipeline_configs>`_ - List Logtail pipeline configurations in a project
