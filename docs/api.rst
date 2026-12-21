@@ -32,6 +32,18 @@ APIs for managing logstores, which are units for log storage, querying, and anal
 * `get_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore_metering_mode>`_ - Get the billing metering mode of a logstore
 * `update_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logstore_metering_mode>`_ - Update the billing metering mode of a logstore
 
+StoreView Management
+--------------------
+
+APIs for managing StoreViews (datasets across multiple Logstores or MetricStores).
+
+* `create_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_store_view>`_ - Create a new StoreView dataset
+* `update_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_store_view>`_ - Update StoreView stores and store type
+* `delete_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_store_view>`_ - Delete a StoreView dataset
+* `get_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view>`_ - Get StoreView details and included stores
+* `list_store_views <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_store_views>`_ - List StoreViews in a project with pagination and filtering
+* `get_store_view_index <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view_index>`_ - Get index configurations for all Logstores in a StoreView
+
 Index Management
 ----------------
 

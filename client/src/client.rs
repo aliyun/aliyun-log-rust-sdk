@@ -39,6 +39,9 @@ pub use sql_instance::*;
 mod logtail_pipeline_config;
 pub use logtail_pipeline_config::*;
 
+mod store_view;
+pub use store_view::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
