@@ -1,7 +1,7 @@
 use super::*;
 use crate::ResponseResult;
 use getset::Getters;
-use serde::{de, Deserialize, Deserializer};
+use serde::Deserialize;
 
 impl crate::client::Client {
     /// Get the server timestamp corresponding to a cursor position in a shard.
@@ -115,45 +115,7 @@ impl Request for GetCursorTimeRequest {
 #[getset(get = "pub")]
 pub struct GetCursorTimeResponse {
     /// Server timestamp (Unix timestamp in seconds) corresponding to the cursor.
-    #[serde(rename = "cursor_time", deserialize_with = "deserialize_cursor_time")]
     cursor_time: i64,
-}
-
-fn deserialize_cursor_time<'de, D>(deserializer: D) -> std::result::Result<i64, D::Error>
-where
-    D: Deserializer<'de>,
-{
-    struct CursorTimeVisitor;
-
-    impl<'de> de::Visitor<'de> for CursorTimeVisitor {
-        type Value = i64;
-
-        fn expecting(&self, formatter: &mut std::fmt::Formatter) -> std::fmt::Result {
-            formatter.write_str("an integer or numeric string representing a Unix timestamp")
-        }
-
-        fn visit_i64<E>(self, value: i64) -> std::result::Result<Self::Value, E> {
-            Ok(value)
-        }
-
-        fn visit_u64<E>(self, value: u64) -> std::result::Result<Self::Value, E>
-        where
-            E: de::Error,
-        {
-            i64::try_from(value).map_err(|_| E::custom("cursor_time integer overflow"))
-        }
-
-        fn visit_str<E>(self, value: &str) -> std::result::Result<Self::Value, E>
-        where
-            E: de::Error,
-        {
-            value
-                .parse::<i64>()
-                .map_err(|_| E::custom(format!("invalid cursor_time string: {value}")))
-        }
-    }
-
-    deserializer.deserialize_any(CursorTimeVisitor)
 }
 
 impl FromHttpResponse for GetCursorTimeResponse {
@@ -215,8 +177,5 @@ mod tests {
 
         let resp_int = parse_response::<GetCursorTimeResponse>(br#"{"cursor_time": 1554260243}"#);
         assert_eq!(*resp_int.cursor_time(), 1554260243);
-
-        let resp_str = parse_response::<GetCursorTimeResponse>(br#"{"cursor_time": "1554260244"}"#);
-        assert_eq!(*resp_str.cursor_time(), 1554260244);
     }
 }
