@@ -106,23 +106,22 @@ impl Request for ListMachinesRequest {
 #[getset(get = "pub")]
 pub struct Machine {
     /// IP address of the machine
-    #[serde(default)]
     ip: String,
 
     /// Unique identifier of the machine
-    #[serde(rename = "machine-uniqueid", default)]
+    #[serde(rename = "machine-uniqueid")]
     machine_uniqueid: String,
 
     /// User-defined identifier of the machine
-    #[serde(rename = "userdefined-id", default)]
-    userdefined_id: String,
+    #[serde(rename = "userdefined-id")]
+    userdefined_id: Option<String>,
 
     /// Host ID of the machine
-    #[serde(rename = "host-id", default)]
-    host_id: String,
+    #[serde(rename = "host-id")]
+    host_id: Option<String>,
 
     /// Last heartbeat time (Unix timestamp in seconds)
-    #[serde(rename = "lastHeartbeatTime", default)]
+    #[serde(rename = "lastHeartbeatTime")]
     last_heartbeat_time: i64,
 }
 
@@ -137,7 +136,6 @@ pub struct ListMachinesResponse {
     total: i32,
 
     /// List of machines
-    #[serde(default)]
     machines: Vec<Machine>,
 }
 

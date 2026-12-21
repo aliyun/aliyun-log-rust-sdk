@@ -84,7 +84,11 @@ fn test_get_histograms_post_request_and_response() {
     }"#;
     let resp = parse_response::<GetHistogramsResponse>(payload);
     assert!(!resp.is_complete());
-    assert_eq!(resp.count(), 12);
+    assert_eq!(resp.count(), 12i64);
+    assert_eq!(
+        resp.histograms().iter().map(|h| *h.count()).sum::<i64>(),
+        resp.count()
+    );
     assert_eq!(resp.histograms().len(), 2);
     assert!(resp.histograms()[0].is_complete());
     assert!(!resp.histograms()[1].is_complete());
@@ -269,11 +273,26 @@ fn test_machine_group_apis() {
             }"#,
     );
     assert_eq!(get_resp.group_name(), "mg-1");
+    assert_eq!(get_resp.group_type().as_deref(), Some(""));
     assert_eq!(
         get_resp.group_attribute().as_ref().unwrap().group_topic.as_deref(),
         Some("topic-a")
     );
     assert_eq!(get_resp.machine_list(), &vec!["10.0.0.1".to_string()]);
+
+    let null_mg_resp = parse_response::<GetMachineGroupResponse>(
+        br#"{
+                "groupName": "mg-2",
+                "groupType": null,
+                "groupAttribute": null,
+                "machineIdentifyType": "ip",
+                "machineList": [],
+                "createTime": 1700000000,
+                "lastModifyTime": 1700000010
+            }"#,
+    );
+    assert_eq!(null_mg_resp.group_type(), &None);
+    assert!(null_mg_resp.group_attribute().is_none());
 
     // 3. update_machine_group
     let (_, upd_req) = client
@@ -364,9 +383,24 @@ fn test_machine_group_apis() {
     );
     assert_eq!(lm_resp.machines()[0].ip(), "10.0.0.1");
     assert_eq!(lm_resp.machines()[0].machine_uniqueid(), "uuid-1");
-    assert_eq!(lm_resp.machines()[0].userdefined_id(), "ud-1");
-    assert_eq!(lm_resp.machines()[0].host_id(), "host-1");
+    assert_eq!(lm_resp.machines()[0].userdefined_id().as_deref(), Some("ud-1"));
+    assert_eq!(lm_resp.machines()[0].host_id().as_deref(), Some("host-1"));
     assert_eq!(*lm_resp.machines()[0].last_heartbeat_time(), 1700000123);
+
+    let lm_null_resp = parse_response::<ListMachinesResponse>(
+        br#"{
+                "count": 1,
+                "total": 1,
+                "machines": [{
+                    "ip": "10.0.0.2",
+                    "machine-uniqueid": "uuid-2",
+                    "userdefined-id": null,
+                    "lastHeartbeatTime": 1700000124
+                }]
+            }"#,
+    );
+    assert_eq!(lm_null_resp.machines()[0].userdefined_id(), &None);
+    assert_eq!(lm_null_resp.machines()[0].host_id(), &None);
 
     // 8. apply_config_to_machine_group
     let (_, apply_req) = client
@@ -438,7 +472,6 @@ fn test_metric_store_apis() {
         .append_meta(false)
         .hot_ttl(7)
         .infrequent_access_ttl(15)
-        .resource_group_id("rg-1")
         .encrypt_conf(encrypt_conf.clone())
         .build()
         .unwrap();
@@ -456,6 +489,7 @@ fn test_metric_store_apis() {
     assert_eq!(body["encryptConf"]["userCmkInfo"]["cmkKeyId"], "cmk-1");
     assert_eq!(body["encryptConf"]["userCmkInfo"]["regionId"], "cn-hangzhou");
     assert!(body.get("encrypt_conf").is_none());
+    assert!(body.get("resourceGroupId").is_none());
     assert!(body.get("shardingPolicy").is_none());
 
     // 2. get_metric_store (also verifies unknown shardingPolicy is safely ignored)
@@ -507,6 +541,7 @@ fn test_metric_store_apis() {
     assert_eq!(upd_req.path(), "/metricstores/ms-1");
     assert_eq!(json_body(&upd_req)["ttl"], 60);
     assert_eq!(json_body(&upd_req)["hot_ttl"], 10);
+    assert!(json_body(&upd_req).get("metricType").is_none());
     assert!(json_body(&upd_req).get("shardingPolicy").is_none());
 
     // 4. delete_metric_store
@@ -594,8 +629,6 @@ fn test_store_view_apis() {
     let get_resp = parse_response::<GetStoreViewResponse>(
         br#"{
                 "storeType": "logstore",
-                "createTime": 1700000000,
-                "updateTime": 1700000005,
                 "stores": [{"project": "p1", "storeName": "ls1", "query": "level:ERROR"}]
             }"#,
     );
@@ -664,11 +697,53 @@ fn test_store_view_apis() {
                 }]
             }"#,
     );
-    assert_eq!(idx_resp.indexes().len(), 1);
-    assert_eq!(idx_resp.indexes()[0].project(), "p1");
-    assert_eq!(idx_resp.indexes()[0].logstore(), "ls1");
-    assert_eq!(idx_resp.store_view_errors().len(), 1);
-    assert_eq!(idx_resp.store_view_errors()[0].project_name(), "p2");
+    let indexes = idx_resp.indexes().as_ref().unwrap();
+    let errs = idx_resp.store_view_errors().as_ref().unwrap();
+    assert_eq!(indexes.len(), 1);
+    assert_eq!(indexes[0].project(), "p1");
+    assert_eq!(indexes[0].logstore(), "ls1");
+    assert!(indexes[0].index().is_some());
+    assert_eq!(errs.len(), 1);
+    assert_eq!(errs[0].project_name(), "p2");
+
+    let empty_project_idx_resp = parse_response::<GetStoreViewIndexResponse>(
+        br#"{
+                "indexes": [{
+                    "project": "",
+                    "projectName": "p1",
+                    "logstore": "ls1",
+                    "index": {
+                        "line": {"caseSensitive": false, "chn": false, "token": [",", " "]},
+                        "scan_index": false
+                    }
+                }],
+                "storeViewErrors": [{
+                    "project": "p2",
+                    "projectName": "",
+                    "logstore": "ls2",
+                    "status": 404,
+                    "message": "LogStoreNotExist"
+                }]
+            }"#,
+    );
+    assert_eq!(empty_project_idx_resp.indexes().as_ref().unwrap()[0].project(), "p1");
+    assert_eq!(
+        empty_project_idx_resp.store_view_errors().as_ref().unwrap()[0].project_name(),
+        "p2"
+    );
+
+    let null_idx_resp = parse_response::<GetStoreViewIndexResponse>(
+        br#"{
+                "indexes": [{
+                    "project": "p1",
+                    "logstore": "ls1",
+                    "index": null
+                }],
+                "storeViewErrors": null
+            }"#,
+    );
+    assert!(null_idx_resp.indexes().as_ref().unwrap()[0].index().is_none());
+    assert!(null_idx_resp.store_view_errors().is_none());
 }
 
 #[test]
@@ -716,6 +791,23 @@ fn test_logtail_pipeline_config_apis() {
         .build()
         .unwrap();
     assert_eq!(json_body(&task_req)["task"]["Type"], "task_example");
+
+    // Validation: Value::Null task must not bypass required inputs/flushers
+    let null_task_err = client
+        .create_logtail_pipeline_config("my-proj", "pc-null-task")
+        .task(serde_json::Value::Null)
+        .build()
+        .err()
+        .unwrap();
+    assert!(null_task_err.to_string().contains("inputs"));
+
+    let null_upd_task_err = client
+        .update_logtail_pipeline_config("my-proj", "pc-null-task")
+        .task(serde_json::Value::Null)
+        .build()
+        .err()
+        .unwrap();
+    assert!(null_upd_task_err.to_string().contains("inputs"));
 
     // 2. get_logtail_pipeline_config
     let (_, get_req) = client
@@ -841,5 +933,14 @@ fn test_sql_instance_apis() {
     assert_eq!(get_resp.sql_instances().len(), 1);
     assert_eq!(get_resp.sql_instances()[0].name(), "group1");
     assert_eq!(*get_resp.sql_instances()[0].cu(), 8);
-    assert_eq!(*get_resp.sql_instances()[0].use_as_default(), false);
+    assert_eq!(*get_resp.sql_instances()[0].use_as_default(), Some(false));
+
+    let null_sql_resp = parse_response::<GetSqlInstanceResponse>(
+        br#"[
+            {"name": "group1", "cu": 4, "createTime": 1710230272, "updateTime": 1710230300},
+            {"name": "group2", "cu": 8, "createTime": 1710230272, "updateTime": 1710230300, "useAsDefault": null}
+        ]"#,
+    );
+    assert_eq!(*null_sql_resp.sql_instances()[0].use_as_default(), None);
+    assert_eq!(*null_sql_resp.sql_instances()[1].use_as_default(), None);
 }

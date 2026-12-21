@@ -21,8 +21,10 @@ impl crate::client::Client {
     ///     .get_store_view_index("my-project", "my_storeview")
     ///     .send()
     ///     .await?;
-    /// for item in resp.get_body().indexes() {
-    ///     println!("Store: {}/{}", item.project(), item.logstore());
+    /// if let Some(indexes) = resp.get_body().indexes() {
+    ///     for item in indexes {
+    ///         println!("Store: {}/{}", item.project(), item.logstore());
+    ///     }
     /// }
     /// # Ok(())
     /// # }
@@ -95,7 +97,7 @@ pub struct StoreViewIndex {
     logstore: String,
 
     /// Index configuration of the Logstore
-    index: Index,
+    index: Option<Index>,
 }
 
 impl<'de> Deserialize<'de> for StoreViewIndex {
@@ -109,13 +111,14 @@ impl<'de> Deserialize<'de> for StoreViewIndex {
             #[serde(rename = "projectName")]
             project_name: Option<String>,
             logstore: String,
-            index: Index,
+            index: Option<Index>,
         }
 
         let raw = RawStoreViewIndex::deserialize(deserializer)?;
         let project = raw
             .project
-            .or(raw.project_name)
+            .filter(|s| !s.is_empty())
+            .or_else(|| raw.project_name.filter(|s| !s.is_empty()))
             .ok_or_else(|| serde::de::Error::missing_field("project"))?;
         Ok(Self {
             project,
@@ -130,12 +133,11 @@ impl<'de> Deserialize<'de> for StoreViewIndex {
 #[getset(get = "pub")]
 pub struct GetStoreViewIndexResponse {
     /// Index configurations of individual Logstores in the StoreView
-    #[serde(default)]
-    indexes: Vec<StoreViewIndex>,
+    indexes: Option<Vec<StoreViewIndex>>,
 
     /// Per-store errors encountered while collecting indexes
-    #[serde(rename = "storeViewErrors", default)]
-    store_view_errors: Vec<StoreViewError>,
+    #[serde(rename = "storeViewErrors")]
+    store_view_errors: Option<Vec<StoreViewError>>,
 }
 
 impl FromHttpResponse for GetStoreViewIndexResponse {

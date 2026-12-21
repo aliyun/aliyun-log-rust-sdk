@@ -121,7 +121,7 @@ pub struct ListMachineGroupsResponse {
     total: i32,
 
     /// List of machine group names
-    #[serde(rename = "machinegroups", default)]
+    #[serde(rename = "machinegroups")]
     machine_groups: Vec<String>,
 }
 

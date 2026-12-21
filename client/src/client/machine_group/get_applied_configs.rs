@@ -88,7 +88,6 @@ pub struct GetAppliedConfigsResponse {
     count: i32,
 
     /// Names of applied Logtail configurations
-    #[serde(default)]
     configs: Vec<String>,
 }
 

@@ -133,7 +133,7 @@ pub struct ListMetricStoresResponse {
     total: i32,
 
     /// List of MetricStore names
-    #[serde(rename = "metricstores", default)]
+    #[serde(rename = "metricstores")]
     metric_stores: Vec<String>,
 }
 

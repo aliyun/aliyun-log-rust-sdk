@@ -56,13 +56,17 @@ pub struct SplitShardRequestBuilder {
 }
 
 impl SplitShardRequestBuilder {
-    /// Optional, the MD5 split key position within `[inclusiveBeginKey, exclusiveEndKey)`.
+    /// Optional, the MD5 split key position strictly within `(inclusiveBeginKey, exclusiveEndKey)`.
+    ///
+    /// Specify at most one of `key` and `shard_count`.
     pub fn key<T: Into<String>>(mut self, key: T) -> Self {
         self.key = Some(key.into());
         self
     }
 
     /// Optional, the number of new shards generated after splitting (default 2 on server).
+    ///
+    /// Specify at most one of `key` and `shard_count`.
     pub fn shard_count(mut self, shard_count: i32) -> Self {
         self.shard_count = Some(shard_count);
         self

@@ -88,7 +88,7 @@ pub struct GetAppliedMachineGroupsResponse {
     count: i32,
 
     /// Names of bound machine groups
-    #[serde(rename = "machinegroups", default)]
+    #[serde(rename = "machinegroups")]
     machine_groups: Vec<String>,
 }
 

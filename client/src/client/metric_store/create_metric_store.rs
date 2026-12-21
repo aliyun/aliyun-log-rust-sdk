@@ -42,7 +42,6 @@ impl crate::client::Client {
             append_meta: None,
             hot_ttl: None,
             infrequent_access_ttl: None,
-            resource_group_id: None,
             encrypt_conf: None,
         }
     }
@@ -61,7 +60,6 @@ pub struct CreateMetricStoreRequestBuilder {
     append_meta: Option<bool>,
     hot_ttl: Option<i32>,
     infrequent_access_ttl: Option<i32>,
-    resource_group_id: Option<String>,
     encrypt_conf: Option<MetricStoreEncryptConf>,
 }
 
@@ -120,12 +118,6 @@ impl CreateMetricStoreRequestBuilder {
         self
     }
 
-    /// Set the resource group ID (optional).
-    pub fn resource_group_id(mut self, resource_group_id: impl Into<String>) -> Self {
-        self.resource_group_id = Some(resource_group_id.into());
-        self
-    }
-
     /// Set encryption configuration (optional).
     pub fn encrypt_conf(mut self, encrypt_conf: MetricStoreEncryptConf) -> Self {
         self.encrypt_conf = Some(encrypt_conf);
@@ -156,7 +148,6 @@ impl CreateMetricStoreRequestBuilder {
                 append_meta: self.append_meta,
                 hot_ttl: self.hot_ttl,
                 infrequent_access_ttl: self.infrequent_access_ttl,
-                resource_group_id: self.resource_group_id,
                 encrypt_conf: self.encrypt_conf,
             },
         ))
@@ -198,9 +189,6 @@ pub(crate) struct CreateMetricStoreRequest {
         skip_serializing_if = "Option::is_none"
     )]
     infrequent_access_ttl: Option<i32>,
-
-    #[serde(rename = "resourceGroupId", skip_serializing_if = "Option::is_none")]
-    resource_group_id: Option<String>,
 
     #[serde(rename = "encryptConf", skip_serializing_if = "Option::is_none")]
     encrypt_conf: Option<MetricStoreEncryptConf>,

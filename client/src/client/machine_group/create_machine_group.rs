@@ -54,7 +54,7 @@ pub struct CreateMachineGroupRequestBuilder {
 }
 
 impl CreateMachineGroupRequestBuilder {
-    /// Set the machine group type (optional). Usually left empty `""` or `"Armory"`.
+    /// Set the machine group type (optional). Usually left unset or empty `""`.
     pub fn group_type(mut self, group_type: impl Into<String>) -> Self {
         self.group_type = Some(group_type.into());
         self

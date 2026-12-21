@@ -147,7 +147,6 @@ pub struct ListLogtailPipelineConfigsResponse {
     total: i32,
 
     /// List of pipeline configuration names
-    #[serde(default)]
     configs: Vec<String>,
 }
 

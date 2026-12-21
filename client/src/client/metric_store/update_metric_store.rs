@@ -35,7 +35,6 @@ impl crate::client::Client {
             handle: self.handle.clone(),
             ttl: None,
             mode: None,
-            metric_type: None,
             auto_split: None,
             max_split_shard: None,
             append_meta: None,
@@ -52,7 +51,6 @@ pub struct UpdateMetricStoreRequestBuilder {
     handle: HandleRef,
     ttl: Option<i32>,
     mode: Option<String>,
-    metric_type: Option<String>,
     auto_split: Option<bool>,
     max_split_shard: Option<i32>,
     append_meta: Option<bool>,
@@ -71,12 +69,6 @@ impl UpdateMetricStoreRequestBuilder {
     /// Set the MetricStore mode (optional).
     pub fn mode(mut self, mode: impl Into<String>) -> Self {
         self.mode = Some(mode.into());
-        self
-    }
-
-    /// Set the metric type (optional).
-    pub fn metric_type(mut self, metric_type: impl Into<String>) -> Self {
-        self.metric_type = Some(metric_type.into());
         self
     }
 
@@ -132,7 +124,6 @@ impl UpdateMetricStoreRequestBuilder {
                 path: self.path,
                 ttl: self.ttl,
                 mode: self.mode,
-                metric_type: self.metric_type,
                 auto_split: self.auto_split,
                 max_split_shard: self.max_split_shard,
                 append_meta: self.append_meta,
@@ -157,9 +148,6 @@ pub(crate) struct UpdateMetricStoreRequest {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     mode: Option<String>,
-
-    #[serde(rename = "metricType", skip_serializing_if = "Option::is_none")]
-    metric_type: Option<String>,
 
     #[serde(rename = "autoSplit", skip_serializing_if = "Option::is_none")]
     auto_split: Option<bool>,

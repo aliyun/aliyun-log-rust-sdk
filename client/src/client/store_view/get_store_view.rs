@@ -89,16 +89,7 @@ pub struct GetStoreViewResponse {
     store_type: String,
 
     /// Stores included in the StoreView
-    #[serde(default)]
     stores: Vec<StoreViewStore>,
-
-    /// Creation time (Unix timestamp in seconds)
-    #[serde(rename = "createTime", default)]
-    create_time: i64,
-
-    /// Last update time (Unix timestamp in seconds)
-    #[serde(rename = "updateTime", default)]
-    update_time: i64,
 }
 
 impl FromHttpResponse for GetStoreViewResponse {

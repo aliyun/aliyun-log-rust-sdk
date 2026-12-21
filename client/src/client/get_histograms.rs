@@ -129,7 +129,7 @@ impl GetHistogramsRequestBuilder {
         self
     }
 
-    /// Optional, whether to enable nanosecond-precision ordering.
+    /// Optional, whether to enable accurate time-range query mode.
     pub fn accurate(mut self, accurate: bool) -> Self {
         self.accurate = Some(accurate);
         self
@@ -226,9 +226,7 @@ impl Request for GetHistogramsRequest {
 
 #[derive(Debug, Default, Deserialize)]
 pub struct GetHistogramsResponse {
-    #[serde(default)]
     histograms: Vec<get_histograms_models::Histogram>,
-    #[serde(default)]
     meta: get_histograms_models::GetHistogramsMeta,
 }
 
@@ -239,7 +237,7 @@ impl GetHistogramsResponse {
     }
 
     /// Returns the total number of matching logs across all sub-intervals.
-    pub fn count(&self) -> u64 {
+    pub fn count(&self) -> i64 {
         *self.meta().count()
     }
 
@@ -275,7 +273,6 @@ pub mod get_histograms_models {
 
     /// Histogram sub-interval entry.
     #[derive(Debug, Clone, Deserialize, Default, Getters)]
-    #[serde(default)]
     #[getset(get = "pub")]
     pub struct Histogram {
         /// Sub-interval start time (Unix timestamp in seconds).
@@ -297,11 +294,10 @@ pub mod get_histograms_models {
 
     /// Metadata returned by the POST GetHistograms endpoint.
     #[derive(Debug, Clone, Deserialize, Default, Getters)]
-    #[serde(default)]
     #[getset(get = "pub")]
     pub struct GetHistogramsMeta {
         /// Total number of matching logs.
-        count: u64,
+        count: i64,
         /// Overall query progress (`Complete` or `Incomplete`).
         progress: String,
         /// Number of bytes scanned when scan mode is used.

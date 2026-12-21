@@ -95,11 +95,11 @@ pub struct GetMetricStoreResponse {
     ttl: i32,
 
     /// Whether metadata appending is enabled
-    #[serde(rename = "appendMeta", default)]
+    #[serde(rename = "appendMeta")]
     append_meta: bool,
 
     /// Whether auto-splitting is enabled
-    #[serde(rename = "autoSplit", default)]
+    #[serde(rename = "autoSplit")]
     auto_split: bool,
 
     /// Maximum number of shards when auto-splitting
@@ -124,20 +124,16 @@ pub struct GetMetricStoreResponse {
     #[serde(rename = "processorId")]
     processor_id: Option<String>,
 
-    /// Resource group ID
-    #[serde(rename = "resourceGroupId")]
-    resource_group_id: Option<String>,
-
     /// Encryption configuration
     #[serde(rename = "encryptConf")]
     encrypt_conf: Option<MetricStoreEncryptConf>,
 
     /// Creation time (Unix timestamp in seconds)
-    #[serde(rename = "createTime", default)]
+    #[serde(rename = "createTime")]
     create_time: i64,
 
     /// Last modification time (Unix timestamp in seconds)
-    #[serde(rename = "lastModifyTime", default)]
+    #[serde(rename = "lastModifyTime")]
     last_modify_time: i64,
 }
 

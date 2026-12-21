@@ -134,7 +134,7 @@ pub struct ListStoreViewsResponse {
     total: i32,
 
     /// List of StoreView names
-    #[serde(rename = "storeviews", default)]
+    #[serde(rename = "storeviews")]
     store_views: Vec<String>,
 }
 

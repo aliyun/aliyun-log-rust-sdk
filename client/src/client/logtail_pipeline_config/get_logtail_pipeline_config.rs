@@ -85,7 +85,7 @@ impl Request for GetLogtailPipelineConfigRequest {
 #[getset(get = "pub")]
 pub struct GetLogtailPipelineConfigResponse {
     /// Pipeline configuration name
-    #[serde(rename = "configName", default)]
+    #[serde(rename = "configName")]
     config_name: String,
 
     /// Global pipeline configuration
@@ -111,11 +111,11 @@ pub struct GetLogtailPipelineConfigResponse {
     log_sample: Option<String>,
 
     /// Creation time (Unix timestamp in seconds)
-    #[serde(rename = "createTime", default)]
+    #[serde(rename = "createTime")]
     create_time: i64,
 
     /// Last modification time (Unix timestamp in seconds)
-    #[serde(rename = "lastModifyTime", default)]
+    #[serde(rename = "lastModifyTime")]
     last_modify_time: i64,
 }
 

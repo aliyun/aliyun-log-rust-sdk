@@ -80,17 +80,19 @@ impl<'de> Deserialize<'de> for StoreViewError {
             project: Option<String>,
             #[serde(rename = "projectName")]
             project_name: Option<String>,
-            #[serde(default)]
             logstore: String,
-            #[serde(default)]
             status: i32,
-            #[serde(default)]
             message: String,
         }
 
         let raw = RawStoreViewError::deserialize(deserializer)?;
+        let project_name = raw
+            .project_name
+            .filter(|s| !s.is_empty())
+            .or_else(|| raw.project.filter(|s| !s.is_empty()))
+            .ok_or_else(|| serde::de::Error::missing_field("projectName"))?;
         Ok(Self {
-            project_name: raw.project_name.or(raw.project).unwrap_or_default(),
+            project_name,
             logstore: raw.logstore,
             status: raw.status,
             message: raw.message,

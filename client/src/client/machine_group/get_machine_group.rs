@@ -89,8 +89,8 @@ pub struct GetMachineGroupResponse {
     group_name: String,
 
     /// Machine group type
-    #[serde(rename = "groupType", default)]
-    group_type: String,
+    #[serde(rename = "groupType")]
+    group_type: Option<String>,
 
     /// Machine group attributes
     #[serde(rename = "groupAttribute")]
@@ -101,15 +101,15 @@ pub struct GetMachineGroupResponse {
     machine_identify_type: String,
 
     /// Machine identifiers in the group
-    #[serde(rename = "machineList", default)]
+    #[serde(rename = "machineList")]
     machine_list: Vec<String>,
 
     /// Creation time (Unix timestamp in seconds)
-    #[serde(rename = "createTime", default)]
+    #[serde(rename = "createTime")]
     create_time: i64,
 
     /// Last modification time (Unix timestamp in seconds)
-    #[serde(rename = "lastModifyTime", default)]
+    #[serde(rename = "lastModifyTime")]
     last_modify_time: i64,
 }
 

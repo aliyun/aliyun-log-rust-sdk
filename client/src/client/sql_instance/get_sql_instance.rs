@@ -20,7 +20,7 @@ impl crate::client::Client {
     ///     .await?;
     /// for instance in resp.get_body().sql_instances() {
     ///     println!(
-    ///         "SQL instance {}: {} CU, default={}",
+    ///         "SQL instance {}: {} CU, default={:?}",
     ///         instance.name(),
     ///         instance.cu(),
     ///         instance.use_as_default()
@@ -83,23 +83,22 @@ impl Request for GetSqlInstanceRequest {
 #[getset(get = "pub")]
 pub struct SqlInstance {
     /// Instance name (typically `"group1"`)
-    #[serde(default)]
     name: String,
 
     /// Maximum Compute Units (CUs) configured for Dedicated SQL
     cu: i32,
 
     /// Creation time (Unix timestamp in seconds)
-    #[serde(rename = "createTime", default)]
+    #[serde(rename = "createTime")]
     create_time: i64,
 
     /// Last update time (Unix timestamp in seconds)
-    #[serde(rename = "updateTime", default)]
+    #[serde(rename = "updateTime")]
     update_time: i64,
 
     /// Whether Dedicated SQL is enabled by default for the project
-    #[serde(rename = "useAsDefault", default)]
-    use_as_default: bool,
+    #[serde(rename = "useAsDefault")]
+    use_as_default: Option<bool>,
 }
 
 /// Response containing Dedicated SQL instance configurations
