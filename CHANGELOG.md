@@ -7,6 +7,11 @@
 - **Query APIs**:
   - `get_histograms` - Query log distribution histograms via POST `/logstores/{logstore}/histograms`
 
+- **Shard & Cursor APIs**:
+  - `get_cursor_time` - Get server timestamp for a shard cursor
+  - `split_shard` - Split a readwrite shard
+  - `merge_shard` - Merge adjacent readwrite shards
+
 ## [0.3.4]
 
 ### Changed
