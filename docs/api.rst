@@ -29,6 +29,8 @@ APIs for managing logstores, which are units for log storage, querying, and anal
 * `delete_logstore <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logstore>`_ - Delete a logstore and all its data
 * `get_logstore <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore>`_ - Get detailed logstore information including configuration and statistics
 * `list_logstores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logstores>`_ - List all logstores in a project with pagination and filtering by name, type, or mode
+* `get_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore_metering_mode>`_ - Get the billing metering mode of a logstore
+* `update_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logstore_metering_mode>`_ - Update the billing metering mode of a logstore
 
 Index Management
 ----------------
