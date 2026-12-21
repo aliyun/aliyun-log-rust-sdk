@@ -93,3 +93,14 @@ SQL 独享实例管理
 * `create_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_sql_instance>`_ - 创建 SQL 独享实例配置
 * `update_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_sql_instance>`_ - 更新 SQL 独享实例配置
 * `get_sql_instance <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_sql_instance>`_ - 获取 SQL 独享实例配置信息
+
+Logtail 流水线采集配置管理
+--------------------------
+
+用于管理新版 Logtail 流水线采集配置（`/pipelineconfigs`）的 API。
+
+* `create_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_logtail_pipeline_config>`_ - 创建新版 Logtail 流水线采集配置
+* `get_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logtail_pipeline_config>`_ - 获取 Logtail 流水线采集配置详情
+* `update_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logtail_pipeline_config>`_ - 更新 Logtail 流水线采集配置
+* `delete_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logtail_pipeline_config>`_ - 删除 Logtail 流水线采集配置
+* `list_logtail_pipeline_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logtail_pipeline_configs>`_ - 列出项目中的 Logtail 流水线采集配置

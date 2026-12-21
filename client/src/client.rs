@@ -36,6 +36,9 @@ pub use shard::*;
 mod sql_instance;
 pub use sql_instance::*;
 
+mod logtail_pipeline_config;
+pub use logtail_pipeline_config::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
