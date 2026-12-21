@@ -54,7 +54,6 @@ impl crate::client::Client {
             to_ns_part: None,
             topic: None,
             query: None,
-            shard: None,
             accurate: None,
             interval: None,
             reverse: None,
@@ -72,7 +71,6 @@ pub struct GetHistogramsRequestBuilder {
     to_ns_part: Option<u32>,
     topic: Option<String>,
     query: Option<String>,
-    shard: Option<i32>,
     accurate: Option<bool>,
     interval: Option<i32>,
     reverse: Option<bool>,
@@ -123,12 +121,6 @@ impl GetHistogramsRequestBuilder {
         self
     }
 
-    /// Optional, the shard ID to query histograms from.
-    pub fn shard(mut self, shard: i32) -> Self {
-        self.shard = Some(shard);
-        self
-    }
-
     /// Optional, whether to enable accurate time-range query mode.
     pub fn accurate(mut self, accurate: bool) -> Self {
         self.accurate = Some(accurate);
@@ -161,7 +153,6 @@ impl GetHistogramsRequestBuilder {
                 to_ns_part: self.to_ns_part,
                 topic: self.topic,
                 query: self.query,
-                shard: self.shard,
                 accurate: self.accurate,
                 interval: self.interval,
                 reverse: self.reverse,
@@ -191,9 +182,6 @@ pub(crate) struct GetHistogramsRequest {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     query: Option<String>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    shard: Option<i32>,
 
     #[serde(skip_serializing_if = "Option::is_none")]
     accurate: Option<bool>,
@@ -392,7 +380,6 @@ mod tests {
             .to_ns_part(20)
             .topic("app")
             .query("level:ERROR")
-            .shard(1)
             .accurate(true)
             .interval(60)
             .reverse(false)
@@ -412,7 +399,7 @@ mod tests {
         assert_eq!(body["toNs"], 20);
         assert_eq!(body["topic"], "app");
         assert_eq!(body["query"], "level:ERROR");
-        assert_eq!(body["shard"], 1);
+        assert!(body.get("shard").is_none());
         assert_eq!(body["accurate"], true);
         assert_eq!(body["interval"], 60);
         assert_eq!(body["reverse"], false);
