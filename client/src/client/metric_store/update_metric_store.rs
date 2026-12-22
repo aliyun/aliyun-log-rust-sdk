@@ -34,7 +34,6 @@ impl crate::client::Client {
             path: format!("/metricstores/{}", name.as_ref()),
             handle: self.handle.clone(),
             ttl: None,
-            mode: None,
             auto_split: None,
             max_split_shard: None,
             append_meta: None,
@@ -50,7 +49,6 @@ pub struct UpdateMetricStoreRequestBuilder {
     path: String,
     handle: HandleRef,
     ttl: Option<i32>,
-    mode: Option<String>,
     auto_split: Option<bool>,
     max_split_shard: Option<i32>,
     append_meta: Option<bool>,
@@ -63,12 +61,6 @@ impl UpdateMetricStoreRequestBuilder {
     /// Set the data retention time in days (optional).
     pub fn ttl(mut self, days: i32) -> Self {
         self.ttl = Some(days);
-        self
-    }
-
-    /// Set the MetricStore mode (optional).
-    pub fn mode(mut self, mode: impl Into<String>) -> Self {
-        self.mode = Some(mode.into());
         self
     }
 
@@ -123,7 +115,6 @@ impl UpdateMetricStoreRequestBuilder {
                 project: self.project,
                 path: self.path,
                 ttl: self.ttl,
-                mode: self.mode,
                 auto_split: self.auto_split,
                 max_split_shard: self.max_split_shard,
                 append_meta: self.append_meta,
@@ -145,9 +136,6 @@ pub(crate) struct UpdateMetricStoreRequest {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     ttl: Option<i32>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    mode: Option<String>,
 
     #[serde(rename = "autoSplit", skip_serializing_if = "Option::is_none")]
     auto_split: Option<bool>,

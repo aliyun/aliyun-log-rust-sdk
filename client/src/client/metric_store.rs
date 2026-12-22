@@ -125,7 +125,6 @@ mod tests {
             .create_metric_store("my-proj", "ms-1")
             .shard_count(2)
             .ttl(30)
-            .mode("standard")
             .metric_type("prometheus")
             .auto_split(true)
             .max_split_shard(64)
@@ -149,6 +148,7 @@ mod tests {
         assert_eq!(body["encryptConf"]["userCmkInfo"]["cmkKeyId"], "cmk-1");
         assert_eq!(body["encryptConf"]["userCmkInfo"]["regionId"], "cn-hangzhou");
         assert!(body.get("encrypt_conf").is_none());
+        assert!(body.get("mode").is_none());
         assert!(body.get("resourceGroupId").is_none());
         assert!(body.get("shardingPolicy").is_none());
 
@@ -202,6 +202,7 @@ mod tests {
         assert_eq!(json_body(&upd_req)["ttl"], 60);
         assert_eq!(json_body(&upd_req)["hot_ttl"], 10);
         assert!(json_body(&upd_req).get("metricType").is_none());
+        assert!(json_body(&upd_req).get("mode").is_none());
         assert!(json_body(&upd_req).get("shardingPolicy").is_none());
 
         // 4. delete_metric_store

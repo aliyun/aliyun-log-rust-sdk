@@ -53,7 +53,7 @@ impl StoreViewStore {
     }
 }
 
-/// Per-store error returned when querying a StoreView or its index.
+/// Per-store error returned when getting index configurations for a StoreView.
 #[derive(Debug, Clone, Getters, Deserialize, PartialEq, Eq)]
 #[getset(get = "pub")]
 pub struct StoreViewError {

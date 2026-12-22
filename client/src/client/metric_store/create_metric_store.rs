@@ -35,7 +35,6 @@ impl crate::client::Client {
             name: name.as_ref().to_string(),
             shard_count: None,
             ttl: None,
-            mode: None,
             metric_type: None,
             auto_split: None,
             max_split_shard: None,
@@ -53,7 +52,6 @@ pub struct CreateMetricStoreRequestBuilder {
     name: String,
     shard_count: Option<i32>,
     ttl: Option<i32>,
-    mode: Option<String>,
     metric_type: Option<String>,
     auto_split: Option<bool>,
     max_split_shard: Option<i32>,
@@ -73,12 +71,6 @@ impl CreateMetricStoreRequestBuilder {
     /// Set the data retention time in days (required).
     pub fn ttl(mut self, days: i32) -> Self {
         self.ttl = Some(days);
-        self
-    }
-
-    /// Set the MetricStore mode (optional, e.g., `"standard"`).
-    pub fn mode(mut self, mode: impl Into<String>) -> Self {
-        self.mode = Some(mode.into());
         self
     }
 
@@ -141,7 +133,6 @@ impl CreateMetricStoreRequestBuilder {
                 name: self.name,
                 shard_count: self.shard_count.unwrap(),
                 ttl: self.ttl.unwrap(),
-                mode: self.mode,
                 metric_type: self.metric_type,
                 auto_split: self.auto_split,
                 max_split_shard: self.max_split_shard,
@@ -165,9 +156,6 @@ pub(crate) struct CreateMetricStoreRequest {
     shard_count: i32,
 
     ttl: i32,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    mode: Option<String>,
 
     #[serde(rename = "metricType", skip_serializing_if = "Option::is_none")]
     metric_type: Option<String>,

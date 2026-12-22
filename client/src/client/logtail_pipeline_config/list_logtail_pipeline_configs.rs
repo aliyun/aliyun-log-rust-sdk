@@ -68,7 +68,7 @@ impl ListLogtailPipelineConfigsRequestBuilder {
         self
     }
 
-    /// Filter pipeline configurations by config type.
+    /// Filter pipeline configurations by config type (e.g., `"audit"`).
     pub fn config_type(mut self, config_type: impl Into<String>) -> Self {
         self.config_type = Some(config_type.into());
         self

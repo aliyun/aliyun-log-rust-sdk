@@ -131,13 +131,13 @@ impl PullLogsRequestBuilder {
     }
 
     /// Required, the cursor to start pulling logs from, inclusive.
-    pub fn cursor<T: Into<String>>(mut self, cursor: T) -> Self {
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
         self.cursor = Some(cursor.into());
         self
     }
 
     /// Optional, the cursor to end pulling logs, exclusive.
-    pub fn end_cursor<T: Into<String>>(mut self, end_cursor: T) -> Self {
+    pub fn end_cursor(mut self, end_cursor: impl Into<String>) -> Self {
         self.end_cursor = Some(end_cursor.into());
         self
     }
@@ -149,12 +149,12 @@ impl PullLogsRequestBuilder {
     }
 
     /// Optional, the query to filter logs, using the spl syntax, e.g, "* | where name = 'Mike'".
-    pub fn query<T: Into<String>>(mut self, query: T) -> Self {
+    pub fn query(mut self, query: impl Into<String>) -> Self {
         self.query = Some(query.into());
         self
     }
 
-    pub fn query_id<T: Into<String>>(mut self, query_id: T) -> Self {
+    pub fn query_id(mut self, query_id: impl Into<String>) -> Self {
         self.query_id = Some(query_id.into());
         self
     }

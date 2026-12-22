@@ -159,7 +159,7 @@ mod tests {
             .list_logtail_pipeline_configs("my-proj", 0, 20)
             .config_name("pc-")
             .logstore_name("ls1")
-            .config_type("PipelineConfig")
+            .config_type("audit")
             .build()
             .unwrap();
         assert_eq!(
@@ -174,7 +174,7 @@ mod tests {
                 ("size".to_string(), "20".to_string()),
                 ("configName".to_string(), "pc-".to_string()),
                 ("logstoreName".to_string(), "ls1".to_string()),
-                ("configType".to_string(), "PipelineConfig".to_string()),
+                ("configType".to_string(), "audit".to_string()),
             ])
         );
         let list_resp = parse_response::<ListLogtailPipelineConfigsResponse>(
