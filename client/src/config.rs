@@ -235,7 +235,8 @@ impl ConfigBuilder {
     ///
     /// # Arguments
     ///
-    /// * `timeout` - The connection timeout duration
+    /// * `connection_timeout` - The connection timeout duration. Must be nonzero;
+    ///   [`Self::build`] rejects zero values.
     pub fn connection_timeout(mut self, connection_timeout: std::time::Duration) -> Self {
         self.connection_timeout = Some(connection_timeout);
         self
@@ -245,7 +246,8 @@ impl ConfigBuilder {
     ///
     /// # Arguments
     ///
-    /// * `timeout` - The request timeout duration
+    /// * `request_timeout` - The request timeout duration. Must be nonzero;
+    ///   [`Self::build`] rejects zero values.
     pub fn request_timeout(mut self, request_timeout: std::time::Duration) -> Self {
         self.request_timeout = Some(request_timeout);
         self
@@ -259,8 +261,18 @@ impl ConfigBuilder {
         let connection_timeout = self
             .connection_timeout
             .unwrap_or(DEFAULT_CONNECTION_TIMEOUT);
+        if connection_timeout.is_zero() {
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "connection_timeout must be greater than zero"
+            )));
+        }
 
         let request_timeout = self.request_timeout.unwrap_or(DEFAULT_REQUEST_TIMEOUT);
+        if request_timeout.is_zero() {
+            return Err(ConfigError::InvalidClientConfig(anyhow::anyhow!(
+                "request_timeout must be greater than zero"
+            )));
+        }
         let fetch_timeout = self
             .credentials_fetch_timeout
             .unwrap_or(DEFAULT_FETCH_TIMEOUT);
@@ -423,5 +435,31 @@ mod retry_tests {
         assert_eq!(builder().build().unwrap().max_retry, 3);
         assert_eq!(builder().max_retry(0).build().unwrap().max_retry, 0);
         assert_eq!(builder().build().unwrap().with_max_retry(0).max_retry, 0);
+    }
+
+    #[test]
+    fn rejects_zero_connection_and_request_timeouts() {
+        let base = || {
+            Config::builder()
+                .endpoint("cn-hangzhou.log.aliyuncs.com")
+                .access_key("id", "secret")
+        };
+
+        assert!(matches!(
+            base().connection_timeout(std::time::Duration::ZERO).build(),
+            Err(ConfigError::InvalidClientConfig(_))
+        ));
+        assert!(matches!(
+            base().request_timeout(std::time::Duration::ZERO).build(),
+            Err(ConfigError::InvalidClientConfig(_))
+        ));
+
+        let config = base()
+            .connection_timeout(std::time::Duration::from_secs(5))
+            .request_timeout(std::time::Duration::from_secs(15))
+            .build()
+            .unwrap();
+        assert_eq!(config.connection_timeout, std::time::Duration::from_secs(5));
+        assert_eq!(config.request_timeout, std::time::Duration::from_secs(15));
     }
 }
