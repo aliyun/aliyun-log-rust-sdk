@@ -386,28 +386,169 @@ mod tests {
         assert!(body.get("line").is_none());
         assert!(body.get("lines").is_none());
     }
+
+    #[test]
+    fn deserializes_get_logs_response_with_camel_case_meta() {
+        let json = r#"{
+            "data": [
+                {"level": "error", "message": "boom"}
+            ],
+            "meta": {
+                "progress": "Complete",
+                "aggQuery": "select count(*)",
+                "whereQuery": "level:error",
+                "hasSQL": true,
+                "processedRows": 42,
+                "elapsedMillisecond": 7,
+                "cpuSec": 0.5,
+                "cpuCores": 2.0,
+                "limited": 100,
+                "count": 1,
+                "processedBytes": 128,
+                "telementryType": "logging",
+                "telemetryType": "logging",
+                "powerSql": true,
+                "insertedSQL": "select count(*) from logstore",
+                "keys": ["level", "message"],
+                "terms": [{"key": "level", "term": "error"}],
+                "marker": "next-marker",
+                "mode": 1,
+                "phraseQueryInfo": {
+                    "scanAll": false,
+                    "beginOffset": 10,
+                    "endOffset": 20,
+                    "endTime": 1700000000
+                },
+                "shard": 3,
+                "scanBytes": 64,
+                "isAccurate": true,
+                "columnTypes": ["varchar", "long"],
+                "highlights": [{"message": "<em>boom</em>"}]
+            }
+        }"#;
+
+        let resp: GetLogsResponse = serde_json::from_str(json).unwrap();
+        assert!(resp.is_complete());
+        assert_eq!(resp.logs_count(), 1);
+        assert_eq!(
+            resp.logs()[0].get("level").map(String::as_str),
+            Some("error")
+        );
+
+        let meta = resp.meta();
+        assert_eq!(meta.progress(), "Complete");
+        assert_eq!(meta.agg_query().as_deref(), Some("select count(*)"));
+        assert_eq!(meta.where_query().as_deref(), Some("level:error"));
+        assert_eq!(*meta.has_sql(), Some(true));
+        assert_eq!(*meta.processed_rows(), Some(42));
+        assert_eq!(*meta.elapsed_millisecond(), Some(7));
+        assert_eq!(*meta.cpu_sec(), Some(0.5));
+        assert_eq!(*meta.cpu_cores(), Some(2.0));
+        assert_eq!(*meta.limited(), Some(100));
+        assert_eq!(*meta.count(), Some(1));
+        assert_eq!(*meta.processed_bytes(), Some(128));
+        assert_eq!(meta.telementry_type().as_deref(), Some("logging"));
+        assert_eq!(*meta.power_sql(), Some(true));
+        assert_eq!(
+            meta.inserted_sql().as_deref(),
+            Some("select count(*) from logstore")
+        );
+        assert_eq!(
+            meta.keys().as_deref(),
+            Some(&["level".to_string(), "message".to_string()][..])
+        );
+        let terms = meta.terms().as_deref().unwrap();
+        assert_eq!(terms.len(), 1);
+        assert_eq!(terms[0].key(), "level");
+        assert_eq!(terms[0].term(), "error");
+        assert_eq!(meta.marker().as_deref(), Some("next-marker"));
+        assert_eq!(*meta.mode(), Some(1));
+
+        let phrase = meta.phrase_query_info().as_ref().unwrap();
+        assert_eq!(*phrase.scan_all(), Some(false));
+        assert_eq!(*phrase.begin_offset(), Some(10));
+        assert_eq!(*phrase.end_offset(), Some(20));
+        assert_eq!(*phrase.end_time(), Some(1700000000));
+
+        assert_eq!(*meta.shard(), Some(3));
+        assert_eq!(*meta.scan_bytes(), Some(64));
+        assert_eq!(*meta.is_accurate(), Some(true));
+        assert_eq!(
+            meta.column_types().as_deref(),
+            Some(&["varchar".to_string(), "long".to_string()][..])
+        );
+        let highlights = meta.highlights().as_deref().unwrap();
+        assert_eq!(highlights.len(), 1);
+        assert_eq!(
+            highlights[0].get("message").map(String::as_str),
+            Some("<em>boom</em>")
+        );
+    }
+
+    #[test]
+    fn deserializes_minimal_get_logs_meta_with_defaults() {
+        let json = r#"{"meta": {"progress": "Complete"}, "data": []}"#;
+        let resp: GetLogsResponse = serde_json::from_str(json).unwrap();
+        assert!(resp.is_complete());
+        assert_eq!(resp.logs_count(), 0);
+
+        let meta = resp.meta();
+        assert_eq!(meta.progress(), "Complete");
+        assert!(meta.agg_query().is_none());
+        assert!(meta.where_query().is_none());
+        assert!(meta.has_sql().is_none());
+        assert!(meta.processed_rows().is_none());
+        assert!(meta.elapsed_millisecond().is_none());
+        assert!(meta.cpu_sec().is_none());
+        assert!(meta.cpu_cores().is_none());
+        assert!(meta.limited().is_none());
+        assert!(meta.count().is_none());
+        assert!(meta.processed_bytes().is_none());
+        assert!(meta.telementry_type().is_none());
+        assert!(meta.power_sql().is_none());
+        assert!(meta.inserted_sql().is_none());
+        assert!(meta.keys().is_none());
+        assert!(meta.terms().is_none());
+        assert!(meta.marker().is_none());
+        assert!(meta.mode().is_none());
+        assert!(meta.phrase_query_info().is_none());
+        assert!(meta.shard().is_none());
+        assert!(meta.scan_bytes().is_none());
+        assert!(meta.is_accurate().is_none());
+        assert!(meta.column_types().is_none());
+        assert!(meta.highlights().is_none());
+    }
 }
 
 pub mod get_logs_models {
     use super::*;
     #[derive(Debug, Clone, Deserialize, Default, Getters)]
-    #[serde(rename_all = "snake_case", default = "GetLogsMeta::default")]
+    #[serde(default)]
     #[allow(dead_code)]
     #[getset(get = "pub")]
     pub struct GetLogsMeta {
         progress: String,
+        #[serde(rename = "aggQuery")]
         agg_query: Option<String>,
+        #[serde(rename = "whereQuery")]
         where_query: Option<String>,
         #[serde(rename = "hasSQL")]
         has_sql: Option<bool>,
+        #[serde(rename = "processedRows")]
         processed_rows: Option<i64>,
+        #[serde(rename = "elapsedMillisecond")]
         elapsed_millisecond: Option<i64>,
+        #[serde(rename = "cpuSec")]
         cpu_sec: Option<f64>,
+        #[serde(rename = "cpuCores")]
         cpu_cores: Option<f64>,
         limited: Option<i64>,
         count: Option<i64>,
+        #[serde(rename = "processedBytes")]
         processed_bytes: Option<i64>,
+        #[serde(rename = "telementryType")]
         telementry_type: Option<String>,
+        #[serde(rename = "powerSql")]
         power_sql: Option<bool>,
         #[serde(rename = "insertedSQL")]
         inserted_sql: Option<String>,
@@ -415,10 +556,14 @@ pub mod get_logs_models {
         terms: Option<Vec<MetaTerm>>,
         marker: Option<String>,
         mode: Option<i32>,
+        #[serde(rename = "phraseQueryInfo")]
         phrase_query_info: Option<PhraseQueryInfoV3>,
         shard: Option<i32>,
+        #[serde(rename = "scanBytes")]
         scan_bytes: Option<i64>,
+        #[serde(rename = "isAccurate")]
         is_accurate: Option<bool>,
+        #[serde(rename = "columnTypes")]
         column_types: Option<Vec<String>>,
         highlights: Option<Vec<HashMap<String, String>>>,
     }
@@ -435,9 +580,13 @@ pub mod get_logs_models {
     #[allow(dead_code)]
     #[getset(get = "pub")]
     pub struct PhraseQueryInfoV3 {
+        #[serde(rename = "scanAll")]
         scan_all: Option<bool>,
+        #[serde(rename = "beginOffset")]
         begin_offset: Option<i64>,
+        #[serde(rename = "endOffset")]
         end_offset: Option<i64>,
+        #[serde(rename = "endTime")]
         end_time: Option<i64>,
     }
 }
