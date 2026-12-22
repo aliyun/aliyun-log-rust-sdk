@@ -3,8 +3,8 @@ use std::time::Duration;
 use crate::config::Config;
 use crate::utils::ValueGetter;
 use crate::{
-    common::*, CompressionError, ConfigError, RequestError, RequestErrorKind, ResponseErrorKind,
-    ResponseResult,
+    common::*, CompressionError, ConfigError, DecompressionError, RequestError, RequestErrorKind,
+    ResponseError, ResponseErrorKind, ResponseResult,
 };
 use aliyun_log_sdk_sign::sign_v1;
 use http::header::USER_AGENT;
@@ -412,20 +412,58 @@ impl Handle {
         if compress_type.is_empty() {
             return Ok(body.into());
         }
-        let raw_size = headers.get_i32_or_default(&LOG_BODY_RAW_SIZE, 0);
+        let request_id = headers.get_str(LOG_REQUEST_ID);
+
+        let raw_size_value = headers.get(&LOG_BODY_RAW_SIZE).ok_or_else(|| {
+            ResponseError::from(ResponseErrorKind::MissingHeader {
+                header: "x-log-bodyrawsize",
+                request_id: request_id.clone(),
+            })
+        })?;
+        let raw_size = raw_size_value
+            .to_str()
+            .ok()
+            .and_then(|value| value.trim().parse::<usize>().ok())
+            .ok_or_else(|| {
+                ResponseError::from(ResponseErrorKind::InvalidHeader {
+                    header: "x-log-bodyrawsize",
+                    request_id: request_id.clone(),
+                })
+            })?;
+        let max_raw_size = MAX_DECOMPRESSED_BODY_SIZE.min(i32::MAX as usize);
+        if raw_size > max_raw_size {
+            return Err(ResponseErrorKind::InvalidHeader {
+                header: "x-log-bodyrawsize",
+                request_id,
+            }
+            .into());
+        }
         if raw_size == 0 {
+            // SLS may return a non-empty compression sentinel for an empty
+            // result; treat raw size zero as empty.
             return Ok(Vec::new());
         }
 
-        decompress(body.into(), &compress_type, raw_size as usize).map_err(|source| {
-            let request_id = headers.get_str(LOG_REQUEST_ID);
-            ResponseErrorKind::Decompression {
+        let decompressed = decompress(body.into(), &compress_type, raw_size).map_err(|source| {
+            ResponseError::from(ResponseErrorKind::Decompression {
                 source,
+                compress_type: compress_type.clone(),
+                request_id: request_id.clone(),
+            })
+        })?;
+        if decompressed.len() != raw_size {
+            return Err(ResponseErrorKind::Decompression {
+                source: DecompressionError::Other(anyhow::anyhow!(
+                    "decompressed size {} does not match x-log-bodyrawsize {}",
+                    decompressed.len(),
+                    raw_size
+                )),
                 compress_type,
                 request_id,
             }
-            .into()
-        })
+            .into());
+        }
+        Ok(decompressed)
     }
 }
 
@@ -436,6 +474,7 @@ fn exponential_backoff(base_delay: Duration, retry_count: u32, max_delay: Durati
 }
 
 const DEFAULT_POOL_IDLE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(55);
+const MAX_DECOMPRESSED_BODY_SIZE: usize = 512 * 1024 * 1024;
 
 pub type BoxFuture<T> =
     ::std::pin::Pin<::std::boxed::Box<dyn ::std::future::Future<Output = T> + ::std::marker::Send>>;
@@ -461,14 +500,18 @@ mod tests {
         }
     }
 
-    #[test]
-    fn should_retry_non_json_500_to_503_responses_only() {
+    fn test_client() -> Client {
         let config = Config::builder()
             .endpoint("http://localhost")
             .access_key("test-ak", "test-sk")
             .build()
             .unwrap();
-        let client = Client::from_config(config).unwrap();
+        Client::from_config(config).unwrap()
+    }
+
+    #[test]
+    fn should_retry_non_json_500_to_503_responses_only() {
+        let client = test_client();
 
         for status in [
             http::StatusCode::INTERNAL_SERVER_ERROR,
@@ -589,5 +632,146 @@ mod tests {
                 other => panic!("expected ResponseParse, got {other:?}"),
             }
         }
+    }
+
+    #[test]
+    fn decompress_passes_through_without_compress_type() {
+        let client = test_client();
+        let headers = HeaderMap::new();
+        assert_eq!(
+            client
+                .handle
+                .do_decompress(b"plain".to_vec(), &headers)
+                .unwrap(),
+            b"plain"
+        );
+    }
+
+    #[test]
+    fn decompress_rejects_invalid_compression_headers_and_oversized_body() {
+        let client = test_client();
+
+        // Missing x-log-bodyrawsize
+        let mut headers = HeaderMap::new();
+        headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+        headers.insert(
+            LOG_REQUEST_ID,
+            http::HeaderValue::from_static("req-missing"),
+        );
+        let err = client
+            .handle
+            .do_decompress(vec![1, 2, 3], &headers)
+            .unwrap_err();
+        assert_eq!(err.request_id(), Some("req-missing"));
+        assert!(err
+            .to_string()
+            .contains("Missing response header x-log-bodyrawsize"));
+
+        // Invalid x-log-bodyrawsize values
+        for raw in ["abc", "", "-1"] {
+            let mut headers = HeaderMap::new();
+            headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+            headers.insert(LOG_BODY_RAW_SIZE, http::HeaderValue::from_str(raw).unwrap());
+            headers.insert(
+                LOG_REQUEST_ID,
+                http::HeaderValue::from_static("req-invalid"),
+            );
+            let err = client
+                .handle
+                .do_decompress(vec![1, 2, 3], &headers)
+                .unwrap_err();
+            assert_eq!(err.request_id(), Some("req-invalid"));
+            assert!(
+                err.to_string()
+                    .contains("Response header x-log-bodyrawsize is invalid"),
+                "unexpected error for x-log-bodyrawsize={raw:?}: {err}"
+            );
+        }
+
+        // Non-ASCII x-log-bodyrawsize
+        let mut headers = HeaderMap::new();
+        headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+        headers.insert(
+            LOG_BODY_RAW_SIZE,
+            http::HeaderValue::from_bytes(&[0xff]).unwrap(),
+        );
+        let err = client
+            .handle
+            .do_decompress(vec![1, 2, 3], &headers)
+            .unwrap_err();
+        assert_eq!(err.request_id(), None);
+        assert!(err
+            .to_string()
+            .contains("Response header x-log-bodyrawsize is invalid"));
+
+        // Oversized x-log-bodyrawsize rejected without allocating
+        let mut headers = HeaderMap::new();
+        headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+        headers.insert(
+            LOG_BODY_RAW_SIZE,
+            http::HeaderValue::from_str(&(MAX_DECOMPRESSED_BODY_SIZE + 1).to_string()).unwrap(),
+        );
+        headers.insert(LOG_REQUEST_ID, http::HeaderValue::from_static("req-large"));
+        let err = client
+            .handle
+            .do_decompress(vec![1, 2, 3], &headers)
+            .unwrap_err();
+        assert_eq!(err.request_id(), Some("req-large"));
+        assert!(err
+            .to_string()
+            .contains("Response header x-log-bodyrawsize is invalid"));
+    }
+
+    #[test]
+    fn decompress_handles_zero_sentinel_and_checks_exact_size() {
+        let client = test_client();
+
+        // Zero raw size with empty or non-empty sentinel body returns empty Vec.
+        let mut headers = HeaderMap::new();
+        headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+        headers.insert(LOG_BODY_RAW_SIZE, http::HeaderValue::from_static("0"));
+        assert!(client
+            .handle
+            .do_decompress(Vec::new(), &headers)
+            .unwrap()
+            .is_empty());
+        assert!(client
+            .handle
+            .do_decompress(vec![1], &headers)
+            .unwrap()
+            .is_empty());
+
+        // Valid LZ4 body with exact raw size succeeds.
+        let payload = b"hello aliyun log service";
+        let compressed = compress(payload, &CompressType::Lz4).unwrap();
+        let mut headers = HeaderMap::new();
+        headers.insert(LOG_COMPRESS_TYPE, http::HeaderValue::from_static("lz4"));
+        headers.insert(
+            LOG_BODY_RAW_SIZE,
+            http::HeaderValue::from_str(&format!(" {} ", payload.len())).unwrap(),
+        );
+        assert_eq!(
+            client
+                .handle
+                .do_decompress(compressed.clone(), &headers)
+                .unwrap(),
+            payload
+        );
+
+        // Wrong larger raw size returns a Decompression error.
+        headers.insert(
+            LOG_BODY_RAW_SIZE,
+            http::HeaderValue::from_str(&(payload.len() + 10).to_string()).unwrap(),
+        );
+        headers.insert(
+            LOG_REQUEST_ID,
+            http::HeaderValue::from_static("req-mismatch"),
+        );
+        let err = client
+            .handle
+            .do_decompress(compressed, &headers)
+            .unwrap_err();
+        assert_eq!(err.request_id(), Some("req-mismatch"));
+        assert!(err.to_string().contains("Failed to decompress"));
     }
 }
