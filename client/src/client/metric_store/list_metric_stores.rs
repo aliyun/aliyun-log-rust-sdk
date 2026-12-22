@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -123,7 +122,7 @@ impl Request for ListMetricStoresRequest {
 }
 
 /// Response containing a list of MetricStore names
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct ListMetricStoresResponse {
     /// Number of MetricStores returned in this response

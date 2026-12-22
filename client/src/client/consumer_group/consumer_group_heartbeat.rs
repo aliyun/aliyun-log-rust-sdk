@@ -1,5 +1,4 @@
 use super::*;
-use crate::RequestErrorKind;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -145,7 +144,7 @@ impl Request for ConsumerGroupHeartbeatRequest {
     }
 }
 
-#[derive(Debug, Deserialize, Getters)]
+#[derive(Debug, Clone, Deserialize, Getters)]
 pub struct ConsumerGroupHeartbeatResponse {
     /// The assigned shards of the consumer
     #[getset(get = "pub")]

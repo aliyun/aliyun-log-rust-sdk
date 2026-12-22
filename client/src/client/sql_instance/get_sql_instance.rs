@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -102,7 +101,7 @@ pub struct SqlInstance {
 }
 
 /// Response containing Dedicated SQL instance configurations
-#[derive(Debug, Default, Getters)]
+#[derive(Debug, Clone, Default, Getters)]
 pub struct GetSqlInstanceResponse {
     /// List of Dedicated SQL instances for the project
     #[getset(get = "pub")]

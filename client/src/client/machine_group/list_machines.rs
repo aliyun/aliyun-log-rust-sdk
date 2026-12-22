@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -122,7 +121,7 @@ pub struct Machine {
 }
 
 /// Response containing a list of machines in a machine group
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct ListMachinesResponse {
     /// Number of machines returned in this response

@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -153,7 +152,7 @@ impl Request for ListProjectsRequest {
 }
 
 /// Response containing a list of projects
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct ListProjectsResponse {
     /// Number of projects returned in this response

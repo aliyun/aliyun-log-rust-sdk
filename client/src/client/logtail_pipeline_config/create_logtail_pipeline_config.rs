@@ -1,5 +1,4 @@
 use super::*;
-use crate::RequestErrorKind;
 use serde::Serialize;
 
 impl crate::client::Client {
@@ -181,7 +180,7 @@ impl Request for CreateLogtailPipelineConfigRequest {
     }
 
     fn body(&self) -> crate::Result<Option<bytes::Bytes>, RequestError> {
-        let json = serde_json::to_string(&self).map_err(RequestErrorKind::JsonEncode)?;
+        let json = serde_json::to_string(self).map_err(RequestErrorKind::JsonEncode)?;
         Ok(Some(bytes::Bytes::from(json)))
     }
 }

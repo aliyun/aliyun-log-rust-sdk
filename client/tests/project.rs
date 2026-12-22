@@ -3,8 +3,6 @@ mod common;
 #[cfg(test)]
 mod tests {
     use crate::common::*;
-    use aliyun_log_rust_sdk::Client;
-    use aliyun_log_rust_sdk::FromConfig;
     use aliyun_log_rust_sdk::*;
     use lazy_static::lazy_static;
 

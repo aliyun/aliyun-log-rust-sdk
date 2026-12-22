@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -81,7 +80,7 @@ impl Request for GetMetricStoreMeteringModeRequest {
 }
 
 /// Billing metering mode of a MetricStore
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetMetricStoreMeteringModeResponse {
     /// Billing mode (`ChargeByFunction` or `ChargeByDataIngest`)

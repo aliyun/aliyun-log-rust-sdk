@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -137,7 +136,7 @@ impl Request for ListLogtailPipelineConfigsRequest {
 }
 
 /// Response containing a list of Logtail pipeline configuration names
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct ListLogtailPipelineConfigsResponse {
     /// Number of configurations returned in this response

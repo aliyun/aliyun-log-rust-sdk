@@ -1,5 +1,4 @@
 use super::*;
-use crate::RequestErrorKind;
 
 impl crate::client::Client {
     /// Update an existing index configuration.
@@ -92,7 +91,7 @@ impl Request for UpdateIndexRequest {
     }
 
     fn body(&self) -> crate::Result<Option<bytes::Bytes>, RequestError> {
-        let json = serde_json::to_string(&self).map_err(RequestErrorKind::JsonEncode)?;
+        let json = serde_json::to_string(self).map_err(RequestErrorKind::JsonEncode)?;
         Ok(Some(bytes::Bytes::from(json)))
     }
 }

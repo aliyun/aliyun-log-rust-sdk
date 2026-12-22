@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::{Deserialize, Serialize};
 
@@ -128,7 +127,7 @@ impl Request for GetConsumerGroupCheckpointRequest {
     }
 }
 
-#[derive(Debug, Default, Getters)]
+#[derive(Debug, Clone, Default, Getters)]
 pub struct GetConsumerGroupCheckpointResponse {
     #[getset(get = "pub")]
     checkpoints: Vec<ConsumerGroupCheckpoint>,

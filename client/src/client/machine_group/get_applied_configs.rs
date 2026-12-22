@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -81,7 +80,7 @@ impl Request for GetAppliedConfigsRequest {
 }
 
 /// Response containing the Logtail configurations applied to a machine group
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetAppliedConfigsResponse {
     /// Names of applied Logtail configurations

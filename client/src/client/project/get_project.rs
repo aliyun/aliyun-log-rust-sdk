@@ -73,7 +73,7 @@ impl Request for GetProjectRequest {
 }
 
 /// Project information
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetProjectResponse {
     /// Project name

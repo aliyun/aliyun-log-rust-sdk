@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use serde::Deserialize;
 
 impl crate::client::Client {
@@ -130,7 +129,7 @@ pub mod get_cursor_models {
     }
 }
 
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct GetCursorResponse {
     cursor: String,
 }
