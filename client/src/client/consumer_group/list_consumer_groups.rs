@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::{Deserialize, Serialize};
 
@@ -89,7 +88,7 @@ impl Request for ListConsumerGroupsRequest {
     }
 }
 
-#[derive(Debug, Default, Getters)]
+#[derive(Debug, Clone, Default, Getters)]
 pub struct ListConsumerGroupsResponse {
     #[getset(get = "pub")]
     consumer_groups: Vec<ConsumerGroup>,

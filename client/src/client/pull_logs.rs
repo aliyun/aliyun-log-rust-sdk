@@ -1,10 +1,5 @@
 use super::*;
-use super::{BuildResult, HandleRef};
-use crate::compress::CompressType;
-use crate::request::Request;
-use crate::response::FromHttpResponse;
-use crate::utils::ValueGetter;
-use crate::{ResponseError, ResponseErrorKind, ResponseResult};
+use crate::ResponseError;
 use aliyun_log_sdk_protobuf::{LogGroup, LogGroupList};
 use getset::Getters;
 use http::header::{ACCEPT, ACCEPT_ENCODING};
@@ -177,7 +172,7 @@ impl PullLogsRequestBuilder {
     }
 }
 
-#[derive(Debug, Getters, Default)]
+#[derive(Debug, Clone, Getters, Default)]
 pub struct PullLogsResponse {
     #[getset(get = "pub", get_mut = "pub")]
     log_group_list: Vec<LogGroup>,

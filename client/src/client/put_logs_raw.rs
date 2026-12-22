@@ -1,6 +1,3 @@
-use crate::error::Result;
-use crate::RequestError;
-
 use super::*;
 
 impl crate::client::Client {

@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -83,7 +82,7 @@ impl Request for GetLogstoreRequest {
 }
 
 /// Logstore information
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetLogstoreResponse {
     /// Logstore name

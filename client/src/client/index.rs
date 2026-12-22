@@ -204,7 +204,7 @@ impl IndexBuilder {
 ///     .keys(keys)
 ///     .build();
 /// ```
-#[derive(Debug, Serialize, Deserialize, Default)]
+#[derive(Debug, Clone, Serialize, Deserialize, Default)]
 pub struct Index {
     /// Maximum length for statistics fields
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -256,7 +256,7 @@ impl Index {
 ///     token: token_list![",", " ", ";", "\n", "\t"],
 /// };
 /// ```
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct FullTextIndex {
     /// Whether the search is case-sensitive
     #[serde(rename = "caseSensitive")]
@@ -291,7 +291,7 @@ pub struct FullTextIndex {
 ///     doc_value: true,
 /// });
 /// ```
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum FieldIndex {
     Text(IndexKeyText),
@@ -321,7 +321,7 @@ pub enum FieldIndex {
 ///     json_keys: None,
 /// };
 /// ```
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexKeyJson {
     /// Whether the search is case-sensitive
     #[serde(rename = "caseSensitive")]
@@ -361,7 +361,7 @@ pub struct IndexKeyJson {
 ///     doc_value: true,
 /// });
 /// ```
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 #[serde(tag = "type", rename_all = "snake_case")]
 pub enum IndexJsonKey {
     Text(IndexKeyText),
@@ -372,7 +372,7 @@ pub enum IndexJsonKey {
 /// Text field index configuration.
 ///
 /// Configures indexing for text-type fields with full-text search capabilities.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexKeyText {
     /// Whether the search is case-sensitive
     #[serde(rename = "caseSensitive")]
@@ -391,7 +391,7 @@ pub struct IndexKeyText {
 /// Long integer field index configuration.
 ///
 /// Configures indexing for long integer fields.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexKeyLong {
     /// Field alias for display
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -403,7 +403,7 @@ pub struct IndexKeyLong {
 /// Double precision float field index configuration.
 ///
 /// Configures indexing for double precision floating-point fields.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexKeyDouble {
     /// Field alias for display
     #[serde(skip_serializing_if = "Option::is_none")]
@@ -415,7 +415,7 @@ pub struct IndexKeyDouble {
 /// Text field index configuration.
 ///
 /// Configures indexing for text-type fields with full-text search capabilities.
-#[derive(Debug, Serialize, Deserialize)]
+#[derive(Debug, Clone, Serialize, Deserialize)]
 pub struct IndexKeyJsonText {
     /// Field alias for display
     #[serde(skip_serializing_if = "Option::is_none")]

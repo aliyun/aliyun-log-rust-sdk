@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 
 impl crate::client::Client {
@@ -93,7 +92,7 @@ impl SplitShardRequestBuilder {
     }
 }
 
-#[derive(Debug, Getters, Default)]
+#[derive(Debug, Clone, Getters, Default)]
 pub struct SplitShardResponse {
     /// Shards returned by the split operation (typically the original shard and newly created shards).
     #[getset(get = "pub")]

@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 
 impl crate::client::Client {
     /// Get index configuration for a logstore.

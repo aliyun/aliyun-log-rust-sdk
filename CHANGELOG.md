@@ -60,7 +60,7 @@
 
 ### Changed
 
-- Derive `Debug` for `Index` and its nested index configuration types.
+- Derive `Debug` and `Clone` for `Index` (and its nested types) and `Clone` for response models.
 - Unify string request-builder setters across `Client` APIs (`get_logs`, `pull_logs`, `pull_logs_raw`, and newly added APIs) to accept `impl Into<String>`.
 - Bump `aliyun-log-producer` to `0.2.0` to depend on `aliyun-log-rust-sdk` `0.4.0`.
 

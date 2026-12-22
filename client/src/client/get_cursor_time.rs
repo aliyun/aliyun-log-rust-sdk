@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -111,7 +110,7 @@ impl Request for GetCursorTimeRequest {
     }
 }
 
-#[derive(Debug, Default, Deserialize, Getters)]
+#[derive(Debug, Clone, Default, Deserialize, Getters)]
 #[getset(get = "pub")]
 pub struct GetCursorTimeResponse {
     /// Server timestamp (Unix timestamp in seconds) corresponding to the cursor.

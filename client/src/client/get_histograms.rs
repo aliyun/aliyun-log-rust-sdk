@@ -1,5 +1,4 @@
 use super::*;
-use crate::{RequestError, RequestErrorKind, ResponseResult};
 use getset::Getters;
 use serde::{Deserialize, Serialize};
 
@@ -200,7 +199,7 @@ impl Request for GetHistogramsRequest {
     }
 }
 
-#[derive(Debug, Default, Deserialize)]
+#[derive(Debug, Clone, Default, Deserialize)]
 pub struct GetHistogramsResponse {
     histograms: Vec<get_histograms_models::Histogram>,
     meta: get_histograms_models::GetHistogramsMeta,

@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 
 impl crate::client::Client {
@@ -69,7 +68,7 @@ impl MergeShardRequestBuilder {
     }
 }
 
-#[derive(Debug, Getters, Default)]
+#[derive(Debug, Clone, Getters, Default)]
 pub struct MergeShardResponse {
     /// Shards returned by the merge operation (typically the merged shard and the two original shards).
     #[getset(get = "pub")]

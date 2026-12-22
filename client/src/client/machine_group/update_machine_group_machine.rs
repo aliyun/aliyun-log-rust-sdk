@@ -1,5 +1,4 @@
 use super::*;
-use crate::RequestErrorKind;
 
 impl crate::client::Client {
     /// Add or remove machines in an existing machine group.

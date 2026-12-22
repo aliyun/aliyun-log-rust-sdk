@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -87,7 +86,7 @@ impl Request for GetStoreViewIndexRequest {
 }
 
 /// Index configuration for a Logstore within a StoreView
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct StoreViewIndex {
     /// Project name of the Logstore
@@ -101,7 +100,7 @@ pub struct StoreViewIndex {
 }
 
 /// Response containing index configurations for stores in a StoreView
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetStoreViewIndexResponse {
     /// Index configurations of individual Logstores in the StoreView

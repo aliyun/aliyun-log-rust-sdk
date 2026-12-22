@@ -1,10 +1,4 @@
 use super::*;
-use super::{BuildResult, HandleRef};
-use crate::compress::CompressType;
-use crate::request::Request;
-use crate::response::FromHttpResponse;
-use crate::utils::ValueGetter;
-use crate::ResponseResult;
 use getset::Getters;
 use http::header::{ACCEPT, ACCEPT_ENCODING};
 
@@ -169,7 +163,7 @@ impl PullLogsRawRequestBuilder {
     }
 }
 
-#[derive(Debug, Getters, Default)]
+#[derive(Debug, Clone, Getters, Default)]
 pub struct PullLogsRawResponse {
     #[getset(get = "pub")]
     data: bytes::Bytes,

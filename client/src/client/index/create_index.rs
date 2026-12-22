@@ -1,5 +1,4 @@
 use super::*;
-use crate::RequestErrorKind;
 
 impl crate::client::Client {
     /// Create a new index for a logstore.
@@ -94,7 +93,7 @@ impl Request for CreateIndexRequest {
     }
 
     fn body(&self) -> crate::Result<Option<bytes::Bytes>, RequestError> {
-        let json = serde_json::to_string(&self).map_err(RequestErrorKind::JsonEncode)?;
+        let json = serde_json::to_string(self).map_err(RequestErrorKind::JsonEncode)?;
         Ok(Some(bytes::Bytes::from(json)))
     }
 }

@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -167,7 +166,7 @@ impl Request for ListLogstoresRequest {
 }
 
 /// Response containing a list of logstores
-#[derive(Debug, Getters, Deserialize)]
+#[derive(Debug, Clone, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct ListLogstoresResponse {
     /// Number of logstores returned in this response

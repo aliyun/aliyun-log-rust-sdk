@@ -1,5 +1,4 @@
 use super::*;
-use crate::ResponseResult;
 use getset::Getters;
 use serde::Deserialize;
 
@@ -71,7 +70,7 @@ impl ListShardsRequestBuilder {
     }
 }
 
-#[derive(Debug, Getters, Default)]
+#[derive(Debug, Clone, Getters, Default)]
 pub struct ListShardsResponse {
     #[getset(get = "pub")]
     shards: Vec<list_shards_models::Shard>,
@@ -80,7 +79,7 @@ pub struct ListShardsResponse {
 pub mod list_shards_models {
     use super::*;
 
-    #[derive(Debug, Getters, Default, Deserialize)]
+    #[derive(Debug, Clone, Getters, Default, Deserialize)]
     #[getset(get = "pub")]
     pub struct Shard {
         #[serde(rename = "shardID")]

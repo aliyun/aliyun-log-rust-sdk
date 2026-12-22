@@ -1,6 +1,4 @@
 use super::*;
-use crate::{compress::CompressType, error::Result};
-use crate::{RequestError, RequestErrorKind, ResponseResult};
 use getset::Getters;
 use http::header::ACCEPT_ENCODING;
 use serde::{Deserialize, Serialize};
@@ -275,7 +273,7 @@ impl GetLogsRequestBuilder {
     }
 }
 
-#[derive(Debug, Deserialize)]
+#[derive(Debug, Clone, Deserialize)]
 pub struct GetLogsResponse {
     meta: get_logs_models::GetLogsMeta,
     #[serde(rename = "data")]
@@ -392,7 +390,7 @@ mod tests {
 
 pub mod get_logs_models {
     use super::*;
-    #[derive(Debug, Deserialize, Default, Getters)]
+    #[derive(Debug, Clone, Deserialize, Default, Getters)]
     #[serde(rename_all = "snake_case", default = "GetLogsMeta::default")]
     #[allow(dead_code)]
     #[getset(get = "pub")]
@@ -425,7 +423,7 @@ pub mod get_logs_models {
         highlights: Option<Vec<HashMap<String, String>>>,
     }
 
-    #[derive(Debug, Deserialize, Getters)]
+    #[derive(Debug, Clone, Deserialize, Getters)]
     #[allow(dead_code)]
     #[getset(get = "pub")]
     pub struct MetaTerm {
@@ -433,7 +431,7 @@ pub mod get_logs_models {
         term: String,
     }
 
-    #[derive(Debug, Deserialize, Getters)]
+    #[derive(Debug, Clone, Deserialize, Getters)]
     #[allow(dead_code)]
     #[getset(get = "pub")]
     pub struct PhraseQueryInfoV3 {
