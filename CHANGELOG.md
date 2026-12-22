@@ -1,6 +1,6 @@
 # Changelog
 
-## [Unreleased]
+## [0.4.0]
 
 ### Added
 
@@ -57,6 +57,12 @@
   - `remove_config_from_machine_group` - Remove a Logtail configuration from a machine group
   - `get_applied_configs` - Get Logtail configurations applied to a machine group
   - `get_applied_machine_groups` - Get machine groups bound to a Logtail configuration
+
+### Changed
+
+- Derive `Debug` for `Index` and its nested index configuration types.
+- Unify string request-builder setters across `Client` APIs (`get_logs`, `pull_logs`, `pull_logs_raw`, and newly added APIs) to accept `impl Into<String>`.
+- Bump `aliyun-log-producer` to `0.2.0` to depend on `aliyun-log-rust-sdk` `0.4.0`.
 
 ## [0.3.4]
 
