@@ -28,6 +28,14 @@
   - `delete_logtail_pipeline_config` - Delete a Logtail pipeline configuration
   - `list_logtail_pipeline_configs` - List Logtail pipeline configurations with pagination and filtering
 
+- **StoreView APIs**:
+  - `create_store_view` - Create a StoreView dataset
+  - `get_store_view` - Get StoreView details
+  - `update_store_view` - Update StoreView configuration
+  - `delete_store_view` - Delete a StoreView dataset
+  - `list_store_views` - List StoreViews with pagination and filtering
+  - `get_store_view_index` - Get index configurations for Logstores in a StoreView
+
 ## [0.3.4]
 
 ### Changed

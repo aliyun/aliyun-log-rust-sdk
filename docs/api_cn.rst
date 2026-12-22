@@ -32,6 +32,18 @@ Logstore 管理
 * `get_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_logstore_metering_mode>`_ - 查询 Logstore 计量计费模式
 * `update_logstore_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logstore_metering_mode>`_ - 更新 Logstore 计量计费模式
 
+数据集管理
+----------
+
+用于管理跨多个 Logstore 或 MetricStore 的数据集（StoreView）的 API。
+
+* `create_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_store_view>`_ - 创建新的 StoreView 数据集
+* `update_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_store_view>`_ - 更新 StoreView 包含的存储列表和类型
+* `delete_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_store_view>`_ - 删除 StoreView 数据集
+* `get_store_view <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view>`_ - 获取 StoreView 详情
+* `list_store_views <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_store_views>`_ - 列出项目中的 StoreView，支持分页和过滤
+* `get_store_view_index <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view_index>`_ - 获取 StoreView 内所有 Logstore 的索引配置
+
 索引管理
 --------
 
