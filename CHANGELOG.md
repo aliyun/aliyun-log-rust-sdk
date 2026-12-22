@@ -36,6 +36,13 @@
   - `list_store_views` - List StoreViews with pagination and filtering
   - `get_store_view_index` - Get index configurations for Logstores in a StoreView
 
+- **MetricStore APIs**:
+  - `create_metric_store` - Create a MetricStore
+  - `get_metric_store` - Get MetricStore details
+  - `update_metric_store` - Update MetricStore configuration
+  - `delete_metric_store` - Delete a MetricStore
+  - `list_metric_stores` - List MetricStores with pagination and filtering
+
 ## [0.3.4]
 
 ### Changed

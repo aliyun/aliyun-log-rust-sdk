@@ -42,6 +42,9 @@ pub use logtail_pipeline_config::*;
 mod store_view;
 pub use store_view::*;
 
+mod metric_store;
+pub use metric_store::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
