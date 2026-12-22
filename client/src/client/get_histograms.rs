@@ -56,7 +56,6 @@ impl crate::client::Client {
             query: None,
             accurate: None,
             interval: None,
-            reverse: None,
         }
     }
 }
@@ -73,7 +72,6 @@ pub struct GetHistogramsRequestBuilder {
     query: Option<String>,
     accurate: Option<bool>,
     interval: Option<i32>,
-    reverse: Option<bool>,
 }
 
 impl GetHistogramsRequestBuilder {
@@ -110,13 +108,13 @@ impl GetHistogramsRequestBuilder {
     }
 
     /// Optional, the topic of the logs to query.
-    pub fn topic<T: Into<String>>(mut self, topic: T) -> Self {
+    pub fn topic(mut self, topic: impl Into<String>) -> Self {
         self.topic = Some(topic.into());
         self
     }
 
     /// Optional, the search query string (search syntax only, SQL is not supported).
-    pub fn query<T: Into<String>>(mut self, query: T) -> Self {
+    pub fn query(mut self, query: impl Into<String>) -> Self {
         self.query = Some(query.into());
         self
     }
@@ -130,12 +128,6 @@ impl GetHistogramsRequestBuilder {
     /// Optional, the time interval in seconds for splitting histograms.
     pub fn interval(mut self, interval: i32) -> Self {
         self.interval = Some(interval);
-        self
-    }
-
-    /// Optional, whether to return histograms in reverse time order.
-    pub fn reverse(mut self, reverse: bool) -> Self {
-        self.reverse = Some(reverse);
         self
     }
 
@@ -155,7 +147,6 @@ impl GetHistogramsRequestBuilder {
                 query: self.query,
                 accurate: self.accurate,
                 interval: self.interval,
-                reverse: self.reverse,
             },
         ))
     }
@@ -188,9 +179,6 @@ pub(crate) struct GetHistogramsRequest {
 
     #[serde(skip_serializing_if = "Option::is_none")]
     interval: Option<i32>,
-
-    #[serde(skip_serializing_if = "Option::is_none")]
-    reverse: Option<bool>,
 }
 
 impl Request for GetHistogramsRequest {
@@ -352,7 +340,6 @@ mod tests {
             .query("level:ERROR")
             .accurate(true)
             .interval(60)
-            .reverse(false)
             .build()
             .unwrap();
 
@@ -372,7 +359,7 @@ mod tests {
         assert!(body.get("shard").is_none());
         assert_eq!(body["accurate"], true);
         assert_eq!(body["interval"], 60);
-        assert_eq!(body["reverse"], false);
+        assert!(body.get("reverse").is_none());
 
         let err = client
             .get_histograms("my-proj", "my-logstore")

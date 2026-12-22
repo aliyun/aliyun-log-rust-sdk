@@ -59,7 +59,7 @@ impl SplitShardRequestBuilder {
     /// Optional, the MD5 split key position strictly within `(inclusiveBeginKey, exclusiveEndKey)`.
     ///
     /// Specify at most one of `key` and `shard_count`.
-    pub fn key<T: Into<String>>(mut self, key: T) -> Self {
+    pub fn key(mut self, key: impl Into<String>) -> Self {
         self.key = Some(key.into());
         self
     }

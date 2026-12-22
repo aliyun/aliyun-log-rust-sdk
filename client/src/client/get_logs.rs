@@ -191,7 +191,7 @@ impl GetLogsRequestBuilder {
     }
 
     /// Optional, the topic of the logs to query.
-    pub fn topic<T: Into<String>>(mut self, topic: T) -> Self {
+    pub fn topic(mut self, topic: impl Into<String>) -> Self {
         self.topic = Some(topic.into());
         self
     }
@@ -222,7 +222,7 @@ impl GetLogsRequestBuilder {
     }
 
     /// Required, the query string to use.
-    pub fn query<T: Into<String>>(mut self, query: T) -> Self {
+    pub fn query(mut self, query: impl Into<String>) -> Self {
         self.query = Some(query.into());
         self
     }

@@ -59,7 +59,7 @@ pub struct GetCursorTimeRequestBuilder {
 
 impl GetCursorTimeRequestBuilder {
     /// Required, the cursor to query the server timestamp for.
-    pub fn cursor<T: Into<String>>(mut self, cursor: T) -> Self {
+    pub fn cursor(mut self, cursor: impl Into<String>) -> Self {
         self.cursor = Some(cursor.into());
         self
     }
