@@ -111,6 +111,13 @@ pub struct GetSqlInstanceResponse {
 
 impl FromHttpResponse for GetSqlInstanceResponse {
     fn try_from(body: bytes::Bytes, http_headers: &http::HeaderMap) -> ResponseResult<Self> {
+        // Compatibility: when a project has no Dedicated SQL instance configured,
+        // SLS returns HTTP 200 with an empty body (`content-length: 0`) instead of `[]`.
+        if body.is_empty() {
+            return Ok(GetSqlInstanceResponse {
+                sql_instances: Vec::new(),
+            });
+        }
         let sql_instances: Vec<SqlInstance> = parse_json_response(body.as_ref(), http_headers)?;
         Ok(GetSqlInstanceResponse { sql_instances })
     }

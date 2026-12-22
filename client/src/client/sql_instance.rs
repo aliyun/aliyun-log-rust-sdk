@@ -91,5 +91,11 @@ mod tests {
         );
         assert_eq!(*null_sql_resp.sql_instances()[0].use_as_default(), None);
         assert_eq!(*null_sql_resp.sql_instances()[1].use_as_default(), None);
+
+        let empty_body_resp = parse_response::<GetSqlInstanceResponse>(b"");
+        assert!(empty_body_resp.sql_instances().is_empty());
+
+        let empty_array_resp = parse_response::<GetSqlInstanceResponse>(b"[]");
+        assert!(empty_array_resp.sql_instances().is_empty());
     }
 }
