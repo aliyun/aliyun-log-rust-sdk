@@ -148,7 +148,9 @@ impl ResponseError {
         match &self.0 {
             ResponseErrorKind::Decompression { request_id, .. }
             | ResponseErrorKind::JsonDecode { request_id, .. }
-            | ResponseErrorKind::ProtobufDeserialize { request_id, .. } => request_id.as_deref(),
+            | ResponseErrorKind::ProtobufDeserialize { request_id, .. }
+            | ResponseErrorKind::MissingHeader { request_id, .. }
+            | ResponseErrorKind::InvalidHeader { request_id, .. } => request_id.as_deref(),
         }
     }
 }
@@ -182,6 +184,18 @@ pub(crate) enum ResponseErrorKind {
     ProtobufDeserialize {
         #[source]
         source: aliyun_log_sdk_protobuf::Error,
+        request_id: Option<String>,
+    },
+
+    #[error("Missing response header {header}, request_id={request_id:?}")]
+    MissingHeader {
+        header: &'static str,
+        request_id: Option<String>,
+    },
+
+    #[error("Response header {header} is invalid, request_id={request_id:?}")]
+    InvalidHeader {
+        header: &'static str,
         request_id: Option<String>,
     },
 }
