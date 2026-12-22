@@ -329,12 +329,8 @@ impl Handle {
             }
             _ => {
                 let request_id = response.headers().get_str(LOG_REQUEST_ID);
-                let resp_body = response.text().await?;
-                Err(Error::server_error(
-                    status,
-                    request_id,
-                    resp_body.as_bytes(),
-                ))
+                let resp_body = response.bytes().await?;
+                Err(Error::server_error(status, request_id, resp_body))
             }
         }
     }
@@ -343,6 +339,9 @@ impl Handle {
         match err {
             Error::Network(_) => true,
             Error::Server { http_status, .. } => *http_status >= 500 && *http_status <= 503,
+            Error::ResponseParse(resp_err) => resp_err
+                .http_status()
+                .is_some_and(|status| (500..=503).contains(&status)),
             _ => false,
         }
     }
@@ -459,6 +458,136 @@ mod tests {
                 .build()
                 .unwrap();
             let _client = Client::from_config(config).unwrap();
+        }
+    }
+
+    #[test]
+    fn should_retry_non_json_500_to_503_responses_only() {
+        let config = Config::builder()
+            .endpoint("http://localhost")
+            .access_key("test-ak", "test-sk")
+            .build()
+            .unwrap();
+        let client = Client::from_config(config).unwrap();
+
+        for status in [
+            http::StatusCode::INTERNAL_SERVER_ERROR,
+            http::StatusCode::BAD_GATEWAY,
+            http::StatusCode::SERVICE_UNAVAILABLE,
+        ] {
+            let err = Error::server_error(status, None, bytes::Bytes::from_static(b"<html>"));
+            assert!(
+                client.handle.should_retry(&err),
+                "expected retry for {status}"
+            );
+        }
+
+        for status in [
+            http::StatusCode::BAD_REQUEST,
+            http::StatusCode::NOT_FOUND,
+            http::StatusCode::GATEWAY_TIMEOUT,
+        ] {
+            let err = Error::server_error(status, None, bytes::Bytes::from_static(b"<html>"));
+            assert!(
+                !client.handle.should_retry(&err),
+                "expected no retry for {status}"
+            );
+        }
+
+        let decode_200_err = Error::ResponseParse(
+            parse_json_response::<serde_json::Value>(b"not-json", &HeaderMap::new()).unwrap_err(),
+        );
+        assert!(!client.handle.should_retry(&decode_200_err));
+    }
+
+    async fn spawn_sequence_server(
+        responses: Vec<(&'static str, &'static [u8])>,
+    ) -> (std::net::SocketAddr, tokio::task::JoinHandle<()>) {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        let task = tokio::spawn(async move {
+            for (status_line, body) in responses {
+                let (mut stream, _) = listener.accept().await.unwrap();
+                let mut buf = vec![0u8; 4096];
+                let _ = stream.read(&mut buf).await.unwrap();
+                let header = format!(
+                    "HTTP/1.1 {status_line}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n",
+                    body.len()
+                );
+                stream.write_all(header.as_bytes()).await.unwrap();
+                stream.write_all(body).await.unwrap();
+            }
+        });
+        (addr, task)
+    }
+
+    #[tokio::test]
+    async fn retries_html_503_and_preserves_non_json_error_details() {
+        let (addr, server) = spawn_sequence_server(vec![
+            ("503 Service Unavailable", b"<html>busy</html>"),
+            ("200 OK", b"ok"),
+        ])
+        .await;
+        let mut config = Config::builder()
+            .endpoint(format!("http://{addr}"))
+            .access_key("id", "secret")
+            .max_retry(1)
+            .build()
+            .unwrap();
+        config.base_retry_backoff = Duration::ZERO;
+        let client = Client::from_config(config).unwrap();
+        let resp = client
+            .handle
+            .send_http(
+                http::Method::GET,
+                format!("http://{addr}"),
+                "/",
+                None,
+                None,
+                HeaderMap::new(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(resp.decompressed, b"ok");
+        server.await.unwrap();
+
+        for (status_line, expected_status, body) in [
+            ("502 Bad Gateway", 502, &b"<html>bad gateway</html>"[..]),
+            ("503 Service Unavailable", 503, &b""[..]),
+        ] {
+            let (addr, server) = spawn_sequence_server(vec![(status_line, body)]).await;
+            let config = Config::builder()
+                .endpoint(format!("http://{addr}"))
+                .access_key("id", "secret")
+                .max_retry(0)
+                .build()
+                .unwrap();
+            let client = Client::from_config(config).unwrap();
+            let err = match client
+                .handle
+                .send_http(
+                    http::Method::GET,
+                    format!("http://{addr}"),
+                    "/",
+                    None,
+                    None,
+                    HeaderMap::new(),
+                )
+                .await
+            {
+                Err(err) => err,
+                Ok(_) => panic!("expected error for {status_line}"),
+            };
+            server.await.unwrap();
+            match err {
+                Error::ResponseParse(resp_err) => {
+                    assert_eq!(resp_err.http_status(), Some(expected_status));
+                    assert_eq!(resp_err.raw_body(), Some(body));
+                }
+                other => panic!("expected ResponseParse, got {other:?}"),
+            }
         }
     }
 }
