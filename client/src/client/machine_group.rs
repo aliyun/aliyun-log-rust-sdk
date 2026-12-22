@@ -149,7 +149,12 @@ mod tests {
         );
         assert_eq!(get_resp.group_name(), "mg-1");
         assert_eq!(
-            get_resp.group_attribute().as_ref().unwrap().group_topic.as_deref(),
+            get_resp
+                .group_attribute()
+                .as_ref()
+                .unwrap()
+                .group_topic
+                .as_deref(),
             Some("topic-a")
         );
         assert_eq!(get_resp.machine_list(), &vec!["10.0.0.1".to_string()]);
@@ -180,7 +185,10 @@ mod tests {
         assert_eq!(json_body(&upd_req)["machineIdentifyType"], "userdefined");
 
         // 4. delete_machine_group
-        let (_, del_req) = client.delete_machine_group("my-proj", "mg-1").build().unwrap();
+        let (_, del_req) = client
+            .delete_machine_group("my-proj", "mg-1")
+            .build()
+            .unwrap();
         assert_eq!(DeleteMachineGroupRequest::HTTP_METHOD, http::Method::DELETE);
         assert_eq!(del_req.path(), "/machinegroups/mg-1");
 
@@ -256,7 +264,10 @@ mod tests {
         );
         assert_eq!(lm_resp.machines()[0].ip(), "10.0.0.1");
         assert_eq!(lm_resp.machines()[0].machine_uniqueid(), "uuid-1");
-        assert_eq!(lm_resp.machines()[0].userdefined_id().as_deref(), Some("ud-1"));
+        assert_eq!(
+            lm_resp.machines()[0].userdefined_id().as_deref(),
+            Some("ud-1")
+        );
         assert_eq!(*lm_resp.machines()[0].last_heartbeat_time(), 1700000123);
 
         let lm_null_resp = parse_response::<ListMachinesResponse>(
@@ -302,9 +313,8 @@ mod tests {
             .unwrap();
         assert_eq!(GetAppliedConfigsRequest::HTTP_METHOD, http::Method::GET);
         assert_eq!(ac_req.path(), "/machinegroups/mg-1/configs");
-        let ac_resp = parse_response::<GetAppliedConfigsResponse>(
-            br#"{"count": 1, "configs": ["cfg-1"]}"#,
-        );
+        let ac_resp =
+            parse_response::<GetAppliedConfigsResponse>(br#"{"count": 1, "configs": ["cfg-1"]}"#);
         assert_eq!(ac_resp.configs(), &vec!["cfg-1".to_string()]);
 
         // 11. get_applied_machine_groups

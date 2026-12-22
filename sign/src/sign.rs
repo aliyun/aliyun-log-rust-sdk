@@ -285,7 +285,10 @@ mod tests {
             None,
         )
         .unwrap();
-        assert_eq!(signature, "LOG :6ZvcIuwXFKEIcJZYXiBCnNbzt91m3jLAl05YCoBRHiQ=");
+        assert_eq!(
+            signature,
+            "LOG :6ZvcIuwXFKEIcJZYXiBCnNbzt91m3jLAl05YCoBRHiQ="
+        );
         assert!(headers.contains_key(LOG_AUTHORIZATION));
         assert!(headers.contains_key(DATE));
         assert!(headers.contains_key(LOG_API_VERSION));

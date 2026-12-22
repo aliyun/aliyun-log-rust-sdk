@@ -146,7 +146,10 @@ mod tests {
         assert_eq!(body["encryptConf"]["enable"], true);
         assert_eq!(body["encryptConf"]["encryptType"], "default");
         assert_eq!(body["encryptConf"]["userCmkInfo"]["cmkKeyId"], "cmk-1");
-        assert_eq!(body["encryptConf"]["userCmkInfo"]["regionId"], "cn-hangzhou");
+        assert_eq!(
+            body["encryptConf"]["userCmkInfo"]["regionId"],
+            "cn-hangzhou"
+        );
         assert!(body.get("encrypt_conf").is_none());
         assert!(body.get("mode").is_none());
         assert!(body.get("resourceGroupId").is_none());
@@ -206,7 +209,10 @@ mod tests {
         assert!(json_body(&upd_req).get("shardingPolicy").is_none());
 
         // 4. delete_metric_store
-        let (_, del_req) = client.delete_metric_store("my-proj", "ms-1").build().unwrap();
+        let (_, del_req) = client
+            .delete_metric_store("my-proj", "ms-1")
+            .build()
+            .unwrap();
         assert_eq!(DeleteMetricStoreRequest::HTTP_METHOD, http::Method::DELETE);
         assert_eq!(del_req.path(), "/metricstores/ms-1");
 

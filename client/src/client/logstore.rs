@@ -55,7 +55,10 @@ mod tests {
             .get_logstore_metering_mode("my-proj", "my-logstore")
             .build()
             .unwrap();
-        assert_eq!(GetLogstoreMeteringModeRequest::HTTP_METHOD, http::Method::GET);
+        assert_eq!(
+            GetLogstoreMeteringModeRequest::HTTP_METHOD,
+            http::Method::GET
+        );
         assert_eq!(get_req.project(), Some("my-proj"));
         assert_eq!(get_req.path(), "/logstores/my-logstore/meteringmode");
 
@@ -73,7 +76,10 @@ mod tests {
             UpdateLogstoreMeteringModeRequest::HTTP_METHOD,
             http::Method::PUT
         );
-        assert_eq!(UpdateLogstoreMeteringModeRequest::CONTENT_TYPE, Some(LOG_JSON));
+        assert_eq!(
+            UpdateLogstoreMeteringModeRequest::CONTENT_TYPE,
+            Some(LOG_JSON)
+        );
         assert_eq!(upd_req.path(), "/logstores/my-logstore/meteringmode");
         assert_eq!(json_body(&upd_req)["meteringMode"], "ChargeByFunction");
 

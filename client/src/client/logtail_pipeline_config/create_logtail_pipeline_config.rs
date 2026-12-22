@@ -116,7 +116,7 @@ impl CreateLogtailPipelineConfigRequestBuilder {
     }
 
     pub(crate) fn build(self) -> BuildResult<CreateLogtailPipelineConfigRequest> {
-        if self.task.as_ref().map_or(true, serde_json::Value::is_null) {
+        if self.task.as_ref().is_none_or(serde_json::Value::is_null) {
             check_required!(("inputs", self.inputs), ("flushers", self.flushers));
         }
         Ok((
