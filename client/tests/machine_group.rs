@@ -1,0 +1,123 @@
+mod common;
+
+#[cfg(test)]
+mod tests {
+    use crate::common::*;
+    use aliyun_log_rust_sdk::Client;
+    use aliyun_log_rust_sdk::*;
+    use lazy_static::lazy_static;
+
+    lazy_static! {
+        static ref TEST_CLIENT: Client = {
+            Client::from_config(
+                Config::builder()
+                    .access_key(&TEST_ENV.access_key_id, &TEST_ENV.access_key_secret)
+                    .endpoint(&TEST_ENV.endpoint)
+                    .build()
+                    .unwrap(),
+            )
+            .unwrap()
+        };
+    }
+
+    fn init() {
+        let _ = env_logger::builder()
+            .is_test(true)
+            .filter_level(log::LevelFilter::Debug)
+            .try_init();
+    }
+
+    #[tokio::test]
+    async fn test_machine_group_lifecycle() {
+        init();
+        let project = &TEST_ENV.project;
+        let group_name = format!("{}-mg-test", TEST_ENV.logstore);
+        let _ = TEST_CLIENT
+            .delete_machine_group(project, &group_name)
+            .send()
+            .await;
+
+        TEST_CLIENT
+            .create_machine_group(project, &group_name)
+            .machine_identify_type("ip")
+            .machine_list(vec!["127.0.0.1".to_string()])
+            .group_attribute(MachineGroupAttribute::new().with_group_topic("test-topic"))
+            .send()
+            .await
+            .unwrap();
+
+        let mg = TEST_CLIENT
+            .get_machine_group(project, &group_name)
+            .send()
+            .await
+            .unwrap();
+        assert_eq!(mg.get_body().group_name(), &group_name);
+
+        let list = TEST_CLIENT
+            .list_machine_groups(project, 0, 100)
+            .group_name(&group_name)
+            .send()
+            .await
+            .unwrap();
+        assert!(list.get_body().machine_groups().contains(&group_name));
+
+        TEST_CLIENT
+            .update_machine_group(project, &group_name)
+            .machine_identify_type("ip")
+            .machine_list(vec!["127.0.0.1".to_string(), "127.0.0.2".to_string()])
+            .send()
+            .await
+            .unwrap();
+
+        TEST_CLIENT
+            .update_machine_group_machine(project, &group_name)
+            .action(MachineGroupMachineAction::Delete)
+            .machines(vec!["127.0.0.2".to_string()])
+            .send()
+            .await
+            .unwrap();
+
+        let machines = TEST_CLIENT
+            .list_machines(project, &group_name, 0, 100)
+            .send()
+            .await
+            .unwrap();
+        let _ = machines.get_body().total();
+
+        if let Ok(config_name) = std::env::var("TEST_LOGTAIL_CONFIG_NAME") {
+            TEST_CLIENT
+                .apply_config_to_machine_group(project, &group_name, &config_name)
+                .send()
+                .await
+                .unwrap();
+
+            let applied_configs = TEST_CLIENT
+                .get_applied_configs(project, &group_name)
+                .send()
+                .await
+                .unwrap();
+            assert!(applied_configs.get_body().configs().contains(&config_name));
+
+            let applied_groups = TEST_CLIENT
+                .get_applied_machine_groups(project, &config_name)
+                .send()
+                .await
+                .unwrap();
+            assert!(applied_groups
+                .get_body()
+                .machine_groups()
+                .contains(&group_name));
+
+            TEST_CLIENT
+                .remove_config_from_machine_group(project, &group_name, &config_name)
+                .send()
+                .await
+                .unwrap();
+        }
+        TEST_CLIENT
+            .delete_machine_group(project, &group_name)
+            .send()
+            .await
+            .unwrap();
+    }
+}

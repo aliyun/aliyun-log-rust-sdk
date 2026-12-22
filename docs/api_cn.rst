@@ -129,3 +129,20 @@ Logtail 流水线采集配置管理
 * `update_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_logtail_pipeline_config>`_ - 更新 Logtail 流水线采集配置
 * `delete_logtail_pipeline_config <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_logtail_pipeline_config>`_ - 删除 Logtail 流水线采集配置
 * `list_logtail_pipeline_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_logtail_pipeline_configs>`_ - 列出项目中的 Logtail 流水线采集配置
+
+机器组管理
+----------
+
+用于管理机器组、机器列表以及采集配置绑定的 API。
+
+* `create_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_machine_group>`_ - 创建新的机器组
+* `get_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_machine_group>`_ - 获取机器组详细信息
+* `update_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_machine_group>`_ - 更新机器组配置与机器列表
+* `delete_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_machine_group>`_ - 删除机器组
+* `list_machine_groups <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_machine_groups>`_ - 列出项目中的机器组，支持分页与按名称过滤
+* `update_machine_group_machine <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_machine_group_machine>`_ - 向机器组添加或移除机器
+* `list_machines <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_machines>`_ - 列出机器组中的机器列表及心跳状态
+* `apply_config_to_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.apply_config_to_machine_group>`_ - 将采集配置应用到机器组
+* `remove_config_from_machine_group <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.remove_config_from_machine_group>`_ - 从机器组移除采集配置
+* `get_applied_configs <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_applied_configs>`_ - 获取机器组已绑定的采集配置列表
+* `get_applied_machine_groups <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_applied_machine_groups>`_ - 获取采集配置已绑定的机器组列表

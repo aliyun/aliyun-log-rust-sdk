@@ -45,6 +45,9 @@ pub use store_view::*;
 mod metric_store;
 pub use metric_store::*;
 
+mod machine_group;
+pub use machine_group::*;
+
 pub(crate) use crate::macros::*;
 
 mod pull_logs;
