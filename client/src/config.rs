@@ -5,8 +5,6 @@ use crate::{
     static_credentials_provider, CredentialsProvider, ExternalManagedCredentials,
     SharedCredentialsProvider,
 };
-use lazy_static::lazy_static;
-use regex::Regex;
 use std::sync::Arc;
 
 /// Configuration for the Aliyun Log Service client.
@@ -317,34 +315,53 @@ impl ConfigBuilder {
     }
 
     fn validate_endpoint(&self) -> Result<Endpoint, ConfigError> {
-        let endpoint = self
+        let raw = self
             .endpoint
             .as_ref()
             .ok_or_else(|| ConfigError::InvalidEndpoint("Endpoint not provided".to_string()))?;
 
-        if !ENDPOINT_REGEX.is_match(endpoint) {
-            return Err(ConfigError::InvalidEndpoint(endpoint.to_string()));
+        if raw.is_empty()
+            || raw
+                .bytes()
+                .any(|b| b.is_ascii_whitespace() || b.is_ascii_control())
+        {
+            return Err(ConfigError::InvalidEndpoint(raw.to_string()));
         }
 
-        if let Some(stripped) = endpoint.strip_prefix(SCHEME_HTTPS) {
-            return Ok(Endpoint {
-                domain: stripped.to_string(),
-                scheme: SCHEME_HTTPS,
-            });
+        let candidate = if raw.contains("://") {
+            raw.to_string()
+        } else {
+            format!("{DEFAULT_HTTP_SCHEME}{raw}")
+        };
+
+        let parsed = url::Url::parse(&candidate)
+            .map_err(|_| ConfigError::InvalidEndpoint(raw.to_string()))?;
+
+        let scheme = match parsed.scheme() {
+            "http" => SCHEME_HTTP,
+            "https" => SCHEME_HTTPS,
+            _ => return Err(ConfigError::InvalidEndpoint(raw.to_string())),
+        };
+
+        if parsed.host().is_none()
+            || !parsed.username().is_empty()
+            || parsed.password().is_some()
+            || parsed.path() != "/"
+            || parsed.query().is_some()
+            || parsed.fragment().is_some()
+        {
+            return Err(ConfigError::InvalidEndpoint(raw.to_string()));
         }
 
-        if let Some(stripped) = endpoint.strip_prefix(SCHEME_HTTP) {
-            return Ok(Endpoint {
-                domain: stripped.to_string(),
-                scheme: SCHEME_HTTP,
-            });
+        // Preserve the raw authority spelling because the client prefixes the
+        // project name to `domain` (e.g., `url::Url` IPv4 normalization would
+        // alter abbreviated addresses like `0.0.1`).
+        let domain = candidate[scheme.len()..].trim_end_matches('/').to_string();
+        if domain.is_empty() {
+            return Err(ConfigError::InvalidEndpoint(raw.to_string()));
         }
 
-        // No scheme in the input, use default
-        Ok(Endpoint {
-            domain: endpoint.to_string(),
-            scheme: DEFAULT_HTTP_SCHEME,
-        })
+        Ok(Endpoint { domain, scheme })
     }
 
     fn validate_credentials(&self) -> Result<(), ConfigError> {
@@ -389,11 +406,6 @@ const DEFAULT_CONNECTION_TIMEOUT: std::time::Duration = std::time::Duration::fro
 const DEFAULT_MAX_RETRY: u32 = 3;
 const DEFAULT_BASE_RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_millis(1000);
 const DEFAULT_MAX_RETRY_BACKOFF: std::time::Duration = std::time::Duration::from_secs(10);
-
-lazy_static! {
-    static ref ENDPOINT_REGEX: Regex =
-        Regex::new(r"^(https?://)?([a-zA-Z0-9.-]+)(:\d+)?$").expect("endpoint regex is invalid");
-}
 
 const SCHEME_HTTP: &str = "http://";
 const SCHEME_HTTPS: &str = "https://";
@@ -461,5 +473,54 @@ mod retry_tests {
             .unwrap();
         assert_eq!(config.connection_timeout, std::time::Duration::from_secs(5));
         assert_eq!(config.request_timeout, std::time::Duration::from_secs(15));
+    }
+
+    #[test]
+    fn endpoint_validation_uses_url_and_preserves_defaults() {
+        let build = |endpoint: &str| {
+            Config::builder()
+                .endpoint(endpoint)
+                .access_key("id", "secret")
+                .build()
+        };
+
+        let config = build("cn-hangzhou.log.aliyuncs.com").unwrap();
+        assert_eq!(config.endpoint.scheme, "http://");
+        assert_eq!(config.endpoint.domain, "cn-hangzhou.log.aliyuncs.com");
+
+        let config = build("http://127.0.0.1:8080").unwrap();
+        assert_eq!(config.endpoint.scheme, "http://");
+        assert_eq!(config.endpoint.domain, "127.0.0.1:8080");
+
+        let config = build("https://cn-hangzhou.log.aliyuncs.com/").unwrap();
+        assert_eq!(config.endpoint.scheme, "https://");
+        assert_eq!(config.endpoint.domain, "cn-hangzhou.log.aliyuncs.com");
+
+        let config = build("HTTPS://cn-hangzhou.log.aliyuncs.com").unwrap();
+        assert_eq!(config.endpoint.scheme, "https://");
+        assert_eq!(config.endpoint.domain, "cn-hangzhou.log.aliyuncs.com");
+
+        let config = build("http://0.0.1:1234").unwrap();
+        assert_eq!(config.endpoint.scheme, "http://");
+        assert_eq!(config.endpoint.domain, "0.0.1:1234");
+
+        for invalid in [
+            "",
+            "ftp://example.com",
+            "http://",
+            "https://example.com/path",
+            "https://example.com//",
+            "https://example.com?a=1",
+            "https://example.com#x",
+            "https://user@example.com",
+            " https://example.com",
+            "http://example.com ",
+            "http://example.com:99999",
+        ] {
+            assert!(
+                matches!(build(invalid), Err(ConfigError::InvalidEndpoint(_))),
+                "expected invalid endpoint for {invalid:?}"
+            );
+        }
     }
 }
