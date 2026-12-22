@@ -88,10 +88,6 @@ pub struct GetMachineGroupResponse {
     #[serde(rename = "groupName")]
     group_name: String,
 
-    /// Machine group type
-    #[serde(rename = "groupType")]
-    group_type: Option<String>,
-
     /// Machine group attributes
     #[serde(rename = "groupAttribute")]
     group_attribute: Option<MachineGroupAttribute>,

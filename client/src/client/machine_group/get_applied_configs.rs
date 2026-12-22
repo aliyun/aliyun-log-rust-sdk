@@ -84,9 +84,6 @@ impl Request for GetAppliedConfigsRequest {
 #[derive(Debug, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetAppliedConfigsResponse {
-    /// Number of applied configurations
-    count: i32,
-
     /// Names of applied Logtail configurations
     configs: Vec<String>,
 }

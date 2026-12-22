@@ -38,10 +38,6 @@ pub use get_applied_machine_groups::*;
 /// Attributes of a machine group.
 #[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MachineGroupAttribute {
-    /// Identifier of the external management system on which the machine group depends.
-    #[serde(rename = "externalName", skip_serializing_if = "Option::is_none")]
-    pub external_name: Option<String>,
-
     /// Log topic of the machine group.
     #[serde(rename = "groupTopic", skip_serializing_if = "Option::is_none")]
     pub group_topic: Option<String>,
@@ -51,12 +47,6 @@ impl MachineGroupAttribute {
     /// Create a new empty [`MachineGroupAttribute`].
     pub fn new() -> Self {
         Self::default()
-    }
-
-    /// Set the external management system name.
-    pub fn with_external_name(mut self, external_name: impl Into<String>) -> Self {
-        self.external_name = Some(external_name.into());
-        self
     }
 
     /// Set the machine group topic.
@@ -119,23 +109,19 @@ mod tests {
         // 1. create_machine_group
         let (_, create_req) = client
             .create_machine_group("my-proj", "mg-1")
-            .group_type("")
             .machine_identify_type("ip")
             .machine_list(vec!["10.0.0.1".to_string(), "10.0.0.2".to_string()])
-            .group_attribute(
-                MachineGroupAttribute::new()
-                    .with_external_name("ext")
-                    .with_group_topic("topic-a"),
-            )
+            .group_attribute(MachineGroupAttribute::new().with_group_topic("topic-a"))
             .build()
             .unwrap();
         assert_eq!(CreateMachineGroupRequest::HTTP_METHOD, http::Method::POST);
         assert_eq!(create_req.path(), "/machinegroups");
         let cbody = json_body(&create_req);
         assert_eq!(cbody["groupName"], "mg-1");
+        assert!(cbody.get("groupType").is_none());
         assert_eq!(cbody["machineIdentifyType"], "ip");
         assert_eq!(cbody["machineList"], json!(["10.0.0.1", "10.0.0.2"]));
-        assert_eq!(cbody["groupAttribute"]["externalName"], "ext");
+        assert!(cbody["groupAttribute"].get("externalName").is_none());
         assert_eq!(cbody["groupAttribute"]["groupTopic"], "topic-a");
 
         let err = client
@@ -162,7 +148,6 @@ mod tests {
                 }"#,
         );
         assert_eq!(get_resp.group_name(), "mg-1");
-        assert_eq!(get_resp.group_type().as_deref(), Some(""));
         assert_eq!(
             get_resp.group_attribute().as_ref().unwrap().group_topic.as_deref(),
             Some("topic-a")
@@ -180,7 +165,6 @@ mod tests {
                     "lastModifyTime": 1700000010
                 }"#,
         );
-        assert_eq!(null_mg_resp.group_type(), &None);
         assert!(null_mg_resp.group_attribute().is_none());
 
         // 3. update_machine_group
@@ -273,7 +257,6 @@ mod tests {
         assert_eq!(lm_resp.machines()[0].ip(), "10.0.0.1");
         assert_eq!(lm_resp.machines()[0].machine_uniqueid(), "uuid-1");
         assert_eq!(lm_resp.machines()[0].userdefined_id().as_deref(), Some("ud-1"));
-        assert_eq!(lm_resp.machines()[0].host_id().as_deref(), Some("host-1"));
         assert_eq!(*lm_resp.machines()[0].last_heartbeat_time(), 1700000123);
 
         let lm_null_resp = parse_response::<ListMachinesResponse>(
@@ -289,7 +272,6 @@ mod tests {
                 }"#,
         );
         assert_eq!(lm_null_resp.machines()[0].userdefined_id(), &None);
-        assert_eq!(lm_null_resp.machines()[0].host_id(), &None);
 
         // 8. apply_config_to_machine_group
         let (_, apply_req) = client

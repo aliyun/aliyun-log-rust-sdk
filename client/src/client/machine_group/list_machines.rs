@@ -116,10 +116,6 @@ pub struct Machine {
     #[serde(rename = "userdefined-id")]
     userdefined_id: Option<String>,
 
-    /// Host ID of the machine
-    #[serde(rename = "host-id")]
-    host_id: Option<String>,
-
     /// Last heartbeat time (Unix timestamp in seconds)
     #[serde(rename = "lastHeartbeatTime")]
     last_heartbeat_time: i64,

@@ -84,9 +84,6 @@ impl Request for GetAppliedMachineGroupsRequest {
 #[derive(Debug, Getters, Deserialize)]
 #[getset(get = "pub")]
 pub struct GetAppliedMachineGroupsResponse {
-    /// Number of bound machine groups
-    count: i32,
-
     /// Names of bound machine groups
     #[serde(rename = "machinegroups")]
     machine_groups: Vec<String>,

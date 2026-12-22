@@ -34,7 +34,6 @@ impl crate::client::Client {
             path: format!("/machinegroups/{group_name}"),
             handle: self.handle.clone(),
             group_name,
-            group_type: None,
             group_attribute: None,
             machine_identify_type: None,
             machine_list: None,
@@ -47,19 +46,12 @@ pub struct UpdateMachineGroupRequestBuilder {
     path: String,
     handle: HandleRef,
     group_name: String,
-    group_type: Option<String>,
     group_attribute: Option<MachineGroupAttribute>,
     machine_identify_type: Option<String>,
     machine_list: Option<Vec<String>>,
 }
 
 impl UpdateMachineGroupRequestBuilder {
-    /// Set the machine group type (optional).
-    pub fn group_type(mut self, group_type: impl Into<String>) -> Self {
-        self.group_type = Some(group_type.into());
-        self
-    }
-
     /// Set the machine group attributes (optional).
     pub fn group_attribute(mut self, group_attribute: MachineGroupAttribute) -> Self {
         self.group_attribute = Some(group_attribute);
@@ -99,7 +91,6 @@ impl UpdateMachineGroupRequestBuilder {
                 project: self.project,
                 path: self.path,
                 group_name: self.group_name,
-                group_type: self.group_type,
                 group_attribute: self.group_attribute,
                 machine_identify_type: self.machine_identify_type.unwrap(),
                 machine_list: self.machine_list.unwrap(),
@@ -118,9 +109,6 @@ pub(crate) struct UpdateMachineGroupRequest {
 
     #[serde(rename = "groupName")]
     group_name: String,
-
-    #[serde(rename = "groupType", skip_serializing_if = "Option::is_none")]
-    group_type: Option<String>,
 
     #[serde(rename = "groupAttribute", skip_serializing_if = "Option::is_none")]
     group_attribute: Option<MachineGroupAttribute>,
