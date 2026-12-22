@@ -54,6 +54,8 @@ Logstore 管理
 * `delete_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_metric_store>`_ - 删除 MetricStore 及其所有数据
 * `get_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store>`_ - 获取 MetricStore 的详细信息
 * `list_metric_stores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_metric_stores>`_ - 列出项目中的 MetricStore，支持分页和按名称、模式过滤
+* `get_metric_store_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store_metering_mode>`_ - 查询 MetricStore 计量计费模式
+* `update_metric_store_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_metric_store_metering_mode>`_ - 更新 MetricStore 计量计费模式
 
 索引管理
 --------

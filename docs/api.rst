@@ -54,6 +54,8 @@ APIs for managing MetricStores for time-series metrics storage and billing confi
 * `delete_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_metric_store>`_ - Delete a MetricStore and all its data
 * `get_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store>`_ - Get detailed MetricStore configuration and metadata
 * `list_metric_stores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_metric_stores>`_ - List all MetricStores in a project with pagination and filtering
+* `get_metric_store_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store_metering_mode>`_ - Get the billing metering mode of a MetricStore
+* `update_metric_store_metering_mode <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_metric_store_metering_mode>`_ - Update the billing metering mode of a MetricStore
 
 Index Management
 ----------------

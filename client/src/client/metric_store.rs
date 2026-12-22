@@ -17,6 +17,12 @@ pub use delete_metric_store::*;
 mod list_metric_stores;
 pub use list_metric_stores::*;
 
+mod get_metric_store_metering_mode;
+pub use get_metric_store_metering_mode::*;
+
+mod update_metric_store_metering_mode;
+pub use update_metric_store_metering_mode::*;
+
 /// Encryption configuration for a MetricStore (`/metricstores` API uses camelCase keys).
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
 pub struct MetricStoreEncryptConf {
@@ -225,5 +231,48 @@ mod tests {
             br#"{"count": 1, "total": 1, "metricstores": ["ms-1"]}"#,
         );
         assert_eq!(list_resp.metric_stores(), &vec!["ms-1".to_string()]);
+    }
+
+    #[test]
+    fn test_metric_store_metering_mode() {
+        let client = test_client();
+
+        let (_, gmm_req) = client
+            .get_metric_store_metering_mode("my-proj", "ms-1")
+            .build()
+            .unwrap();
+        assert_eq!(
+            GetMetricStoreMeteringModeRequest::HTTP_METHOD,
+            http::Method::GET
+        );
+        assert_eq!(gmm_req.project(), Some("my-proj"));
+        assert_eq!(gmm_req.path(), "/metricstores/ms-1/meteringmode");
+        let gmm_resp = parse_response::<GetMetricStoreMeteringModeResponse>(
+            br#"{"meteringMode": "ChargeByFunction"}"#,
+        );
+        assert_eq!(gmm_resp.metering_mode(), "ChargeByFunction");
+
+        let (_, umm_req) = client
+            .update_metric_store_metering_mode("my-proj", "ms-1")
+            .metering_mode("ChargeByDataIngest")
+            .build()
+            .unwrap();
+        assert_eq!(
+            UpdateMetricStoreMeteringModeRequest::HTTP_METHOD,
+            http::Method::PUT
+        );
+        assert_eq!(
+            UpdateMetricStoreMeteringModeRequest::CONTENT_TYPE,
+            Some(LOG_JSON)
+        );
+        assert_eq!(umm_req.path(), "/metricstores/ms-1/meteringmode");
+        assert_eq!(json_body(&umm_req)["meteringMode"], "ChargeByDataIngest");
+
+        let err = client
+            .update_metric_store_metering_mode("my-proj", "ms-1")
+            .build()
+            .err()
+            .unwrap();
+        assert!(err.to_string().contains("metering_mode"));
     }
 }

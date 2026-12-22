@@ -42,6 +42,8 @@
   - `update_metric_store` - Update MetricStore configuration
   - `delete_metric_store` - Delete a MetricStore
   - `list_metric_stores` - List MetricStores with pagination and filtering
+  - `get_metric_store_metering_mode` - Get billing metering mode of a MetricStore
+  - `update_metric_store_metering_mode` - Update billing metering mode of a MetricStore
 
 ## [0.3.4]
 
