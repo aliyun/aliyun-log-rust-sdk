@@ -1,7 +1,7 @@
 use super::*;
 use crate::{RequestError, RequestErrorKind, ResponseResult};
 use getset::Getters;
-use serde::{Deserialize, Deserializer, Serialize};
+use serde::{Deserialize, Serialize};
 
 impl crate::client::Client {
     /// Get log distribution histograms from a logstore via the POST endpoint.
@@ -299,47 +299,17 @@ pub mod get_histograms_models {
     }
 
     /// Per-store error returned when querying a StoreView histogram.
-    #[derive(Debug, Clone, Default, Getters, PartialEq, Eq)]
+    #[derive(Debug, Clone, Default, Getters, Deserialize, PartialEq, Eq)]
     #[getset(get = "pub")]
     pub struct StoreViewError {
         /// Project name of the failing store.
-        project_name: String,
+        project: String,
         /// Logstore or MetricStore name.
         logstore: String,
         /// HTTP-style status code reported for the store.
         status: i32,
         /// Error message.
         message: String,
-    }
-
-    impl<'de> Deserialize<'de> for StoreViewError {
-        fn deserialize<D>(deserializer: D) -> std::result::Result<Self, D::Error>
-        where
-            D: Deserializer<'de>,
-        {
-            #[derive(Deserialize)]
-            struct RawStoreViewError {
-                project: Option<String>,
-                #[serde(rename = "projectName")]
-                project_name: Option<String>,
-                logstore: String,
-                status: i32,
-                message: String,
-            }
-
-            let raw = RawStoreViewError::deserialize(deserializer)?;
-            let project_name = raw
-                .project_name
-                .filter(|s| !s.is_empty())
-                .or_else(|| raw.project.filter(|s| !s.is_empty()))
-                .ok_or_else(|| serde::de::Error::missing_field("projectName"))?;
-            Ok(Self {
-                project_name,
-                logstore: raw.logstore,
-                status: raw.status,
-                message: raw.message,
-            })
-        }
     }
 }
 
@@ -423,7 +393,7 @@ mod tests {
                 "scanBytes": 2048,
                 "mode": 2,
                 "storeViewErrors": [
-                    {"projectName": "other-proj", "logstore": "other-ls", "status": 400, "message": "bad query"}
+                    {"project": "other-proj", "logstore": "other-ls", "status": 400, "message": "bad query"}
                 ]
             }
         }"#;
@@ -441,7 +411,7 @@ mod tests {
         assert_eq!(*resp.meta().mode(), Some(2));
         let errs = resp.meta().store_view_errors().as_ref().unwrap();
         assert_eq!(errs.len(), 1);
-        assert_eq!(errs[0].project_name(), "other-proj");
+        assert_eq!(errs[0].project(), "other-proj");
         assert_eq!(*errs[0].status(), 400);
     }
 }
