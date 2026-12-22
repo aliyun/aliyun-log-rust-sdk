@@ -44,6 +44,17 @@ Logstore 管理
 * `list_store_views <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_store_views>`_ - 列出项目中的 StoreView，支持分页和过滤
 * `get_store_view_index <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view_index>`_ - 获取 StoreView 内所有 Logstore 的索引配置
 
+时序库管理
+----------
+
+用于管理时序库（MetricStore）及计费模式的 API。
+
+* `create_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_metric_store>`_ - 创建新的 MetricStore，支持配置分片数、TTL、时序类型等
+* `update_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_metric_store>`_ - 更新 MetricStore 的配置，如 TTL、自动分裂、加密等
+* `delete_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_metric_store>`_ - 删除 MetricStore 及其所有数据
+* `get_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store>`_ - 获取 MetricStore 的详细信息
+* `list_metric_stores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_metric_stores>`_ - 列出项目中的 MetricStore，支持分页和按名称、模式过滤
+
 索引管理
 --------
 

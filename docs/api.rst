@@ -44,6 +44,17 @@ APIs for managing StoreViews (datasets across multiple Logstores or MetricStores
 * `list_store_views <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_store_views>`_ - List StoreViews in a project with pagination and filtering
 * `get_store_view_index <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_store_view_index>`_ - Get index configurations for all Logstores in a StoreView
 
+MetricStore Management
+----------------------
+
+APIs for managing MetricStores for time-series metrics storage and billing configuration.
+
+* `create_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.create_metric_store>`_ - Create a new MetricStore with shard count, TTL, and metric type settings
+* `update_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.update_metric_store>`_ - Update MetricStore settings including TTL, auto-split, and encryption
+* `delete_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.delete_metric_store>`_ - Delete a MetricStore and all its data
+* `get_metric_store <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.get_metric_store>`_ - Get detailed MetricStore configuration and metadata
+* `list_metric_stores <https://docs.rs/aliyun-log-rust-sdk/latest/aliyun_log_rust_sdk/struct.Client.html#method.list_metric_stores>`_ - List all MetricStores in a project with pagination and filtering
+
 Index Management
 ----------------
 
