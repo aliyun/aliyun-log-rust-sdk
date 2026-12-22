@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.1]
+
+### Added
+
+- **Selectable TLS Backend**: Added `native-tls` (default) and `rustls-tls` features in `aliyun-log-rust-sdk` and forwarded them in `aliyun-log-producer` (`0.2.1`), allowing consumers to disable default features and use `rustls` (`ring` + `webpki-roots`) without OpenSSL.
+
+### Changed
+
+- Upgraded `reqwest` minimum version from `0.12.15` to `0.12.28` with explicit non-TLS default features (`charset`, `http2`, `system-proxy`).
+
 ## [0.4.0]
 
 ### Added

@@ -9,7 +9,19 @@ Check all [supported APIs](../docs/api.rst) here.
 
 ## Quick Start
 
-1. Create a client
+1. Add dependency
+
+```bash
+cargo add aliyun-log-rust-sdk
+```
+
+The default TLS backend is `native-tls` to preserve existing behavior. For cross-compilation or rustls, disable default features and enable `rustls-tls` explicitly:
+
+```bash
+cargo add aliyun-log-rust-sdk --no-default-features --features rustls-tls
+```
+
+2. Create a client
 
 ```rust
 use aliyun_log_rust_sdk::{Client, Config, FromConfig};
@@ -20,7 +32,7 @@ let config = Config::builder()
 let client = Client::from_config(config)?;
 ```
 
-2. Send a request
+3. Send a request
 
 ```rust
 use aliyun_log_rust_sdk::GetLogsRequest;

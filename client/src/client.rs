@@ -442,3 +442,23 @@ pub type BoxFuture<T> =
     ::std::pin::Pin<::std::boxed::Box<dyn ::std::future::Future<Output = T> + ::std::marker::Send>>;
 
 pub type ResponseResultBoxFuture<B> = BoxFuture<Result<Response<B>, Error>>;
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn client_builds_with_http_and_https_endpoints() {
+        for endpoint in [
+            "http://cn-hangzhou.log.aliyuncs.com",
+            "https://cn-hangzhou.log.aliyuncs.com",
+        ] {
+            let config = Config::builder()
+                .endpoint(endpoint)
+                .access_key("test-ak", "test-sk")
+                .build()
+                .unwrap();
+            let _client = Client::from_config(config).unwrap();
+        }
+    }
+}
