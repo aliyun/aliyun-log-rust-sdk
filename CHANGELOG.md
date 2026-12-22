@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.4.2]
+
+### Fixed
+
+- Deserialize camelCase metadata fields in `GetLogsMeta` and `PhraseQueryInfoV3` with explicit `#[serde(rename = "...")]` mappings (#50).
+- Reject zero `connection_timeout` and `request_timeout` values in `ConfigBuilder::build` (#51).
+- Preserve raw response body and HTTP status inside `Error::ResponseParse(ResponseError)` when JSON decoding fails (adding `ResponseError::raw_body()`, `ResponseError::http_status()`, and `ResponseError::request_id()`), and retry non-JSON `500..=503` responses (#54).
+- Validate `x-log-bodyrawsize` during response decompression when `x-log-compresstype` is set, rejecting missing, invalid, or oversized headers and checking decompressed size against `x-log-bodyrawsize` (#55).
+
+### Changed
+
+- Validate endpoints with `url::Url` instead of `regex` and `lazy_static`, removing `regex` from `aliyun-log-rust-sdk` runtime dependencies and moving `lazy_static` to dev-dependencies (#52).
+
 ## [0.4.1]
 
 ### Added
