@@ -169,7 +169,10 @@ mod tests {
         assert_eq!(list_resp.store_views(), &vec!["sv_1".to_string()]);
 
         // 6. get_store_view_index
-        let (_, idx_req) = client.get_store_view_index("my-proj", "sv_1").build().unwrap();
+        let (_, idx_req) = client
+            .get_store_view_index("my-proj", "sv_1")
+            .build()
+            .unwrap();
         assert_eq!(GetStoreViewIndexRequest::HTTP_METHOD, http::Method::GET);
         assert_eq!(idx_req.path(), "/storeviews/sv_1/index");
         let idx_resp = parse_response::<GetStoreViewIndexResponse>(
@@ -209,7 +212,9 @@ mod tests {
                     "storeViewErrors": null
                 }"#,
         );
-        assert!(null_idx_resp.indexes().as_ref().unwrap()[0].index().is_none());
+        assert!(null_idx_resp.indexes().as_ref().unwrap()[0]
+            .index()
+            .is_none());
         assert!(null_idx_resp.store_view_errors().is_none());
     }
 }

@@ -62,9 +62,7 @@ mod tests {
         TEST_CLIENT
             .update_store_view(project, sv_name)
             .store_type("logstore")
-            .stores(vec![
-                StoreViewStore::new(project, logstore).with_query("*")
-            ])
+            .stores(vec![StoreViewStore::new(project, logstore).with_query("*")])
             .send()
             .await
             .unwrap();
